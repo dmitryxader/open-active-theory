@@ -7,7 +7,7 @@ services:
     container_name: webcraft
     restart: unless-stopped
     ports:
-      - "4199:4199"
+      - "127.0.0.1:4199:4199"
     environment:
       NODE_ENV: production
       PORT: 4199
