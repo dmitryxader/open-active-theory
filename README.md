@@ -6,7 +6,7 @@
 <p>Сайты любой сложности. Дизайн, разработка и цифровые решения.</p>
 
 <p>
-  <a href="https://github.com/Snychng/open-active-theory/actions/workflows/check.yml"><img src="https://github.com/Snychng/open-active-theory/actions/workflows/check.yml/badge.svg?branch=main" alt="Website checks"></a>
+  <a href="https://github.com/dmitryxader/open-active-theory/actions/workflows/check.yml"><img src="https://github.com/dmitryxader/open-active-theory/actions/workflows/check.yml/badge.svg?branch=main" alt="Website checks"></a>
   <img src="https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&amp;logoColor=white" alt="Node.js 20 or newer">
   <img src="https://img.shields.io/badge/Rendering-WebGL%20%2F%20GLSL-111111" alt="WebGL and GLSL rendering">
 </p>
@@ -47,7 +47,7 @@ WEBCRAFT 是面向俄罗斯市场的网站开发工作室品牌。该仓库以�
 ### 克隆并运行
 
 ```bash
-git clone https://github.com/Snychng/open-active-theory.git
+git clone https://github.com/dmitryxader/open-active-theory.git
 cd open-active-theory
 npm ci
 npm run build
@@ -247,7 +247,7 @@ PREVIEW_URL=http://localhost:4200 npm run verify
 
 ### CI 与报告
 
-[GitHub Actions](https://github.com/Snychng/open-active-theory/actions/workflows/check.yml) 在 Ubuntu、Node.js 22 和 Playwright Chromium 上运行完整检查。CI 使用 Xvfb 与 Mesa 软件 OpenGL 提供 WebGL 上下文，保留原站对 SwiftShader 的设备检测。异步筛选和媒体淡入以实际完成状态等待，失败时上传诊断 JSON。
+[GitHub Actions](https://github.com/dmitryxader/open-active-theory/actions/workflows/check.yml) 在 Ubuntu、Node.js 22 和 Playwright Chromium 上运行完整检查。CI 使用 Xvfb 与 Mesa 软件 OpenGL 提供 WebGL 上下文，保留原站对 SwiftShader 的设备检测。异步筛选和媒体淡入以实际完成状态等待，失败时上传诊断 JSON。
 
 报告与运行截图位于 `.artifacts/`。完整检查包含浏览器和媒体检查；同步与音乐为单独的专项命令。工程检查、静态截图、真实手机操作和用户视觉验收分别记录，不能互相替代。
 
@@ -260,7 +260,7 @@ PREVIEW_URL=http://localhost:4200 npm run verify
 
 ## 贡献
 
-欢迎通过 [Issues](https://github.com/Snychng/open-active-theory/issues) 提交问题或改进建议。报告视觉/交互问题时，请提供浏览器、GPU、视口、复现步骤与相关截图；提交代码修改时说明行为变化并运行受影响的检查。
+欢迎通过 [Issues](https://github.com/dmitryxader/open-active-theory/issues) 提交问题或改进建议。报告视觉/交互问题时，请提供浏览器、GPU、视口、复现步骤与相关截图；提交代码修改时说明行为变化并运行受影响的检查。
 
 维护约定见 [AGENTS.md](AGENTS.md)，已有实现取舍见 [.agents/notes](.agents/notes/README.md)。新增素材需记录来源，敏感信息、账户文件和完整测试产物不进入仓库。
 
