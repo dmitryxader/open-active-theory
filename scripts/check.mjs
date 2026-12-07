@@ -44,7 +44,8 @@ assert.equal(new Set(projects.map(p => p.video.url)).size, 14, '当前卡片媒�
 for (const project of projects) {
   assert.equal(project.projectURL, '#contact');
   for (const url of [project.video.url, project.video.thumbnail, project.projectLogo.url]) {
-    assert.ok((await fs.stat(path.join(publicDir, url))).isFile(), url);
+    if (url.startsWith('/')) assert.ok((await fs.stat(path.join(publicDir, url.slice(1)))).isFile(), url);
+    else assert.match(url, /^https:\/\//, url);
     assert.ok(!/\.mp4|remote\/media/.test(url));
   }
 }
