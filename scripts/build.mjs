@@ -74,8 +74,8 @@ await adaptModule('ContactUI', input => {
   let out = input;
   const entries = [
     ['"CONTACT US"', JSON.stringify(brand)], ['"Contact Us"', JSON.stringify(brand)],
-    ['"LAX"', '"UI"'], ['"SYD"', '"UX"'], ['"NYC"', '"UX"'], ['"AMS"', '"ART"'],
-    ['"Los Angeles"', '"User Interface"'], ['"New York City"', '"User Experience"'], ['"Amsterdam"', '"Art"'],
+    ['"LAX"', '"WEB"'], ['"SYD"', '"DEV"'], ['"NYC"', '"SHOP"'], ['"AMS"', '"SEO"'],
+    ['"Los Angeles"', '"Website Design"'], ['"New York City"', '"Web Development"'], ['"Amsterdam"', '"E-commerce"'],
     ['"Privacy Notice"', '"Telegram"'], ['"Newsletter Signup"', '"WhatsApp"'], ['"Careers"', '"MAX"'],
     ['"HELLO@ACTIVETHEORY.NET"', '"CONTACTS COMING SOON"'], ['"Email us at hello@activetheory.net"', '"MAX · WHATSAPP · TELEGRAM — CONTACTS COMING SOON"'],
     ['"mailto:hello@activetheory.net"', JSON.stringify(github)],
