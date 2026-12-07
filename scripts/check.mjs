@@ -14,6 +14,11 @@ const report = JSON.parse(await fs.readFile(path.join(root, '.artifacts/adaptati
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const app = await fs.readFile(path.join(publicDir, 'assets/js/app.1780406240914.js'), 'utf8');
 assert.equal(sha(app), report.runtimeSHA256);
+for (const legacy of ['Daily Design', 'DAILY DESIGN', 'https://github.com/Snychng', 'Active Theory']) assert.ok(!app.includes(legacy), `Старый бренд остался в runtime: ${legacy}`);
+const generatedHtml = await fs.readFile(path.join(publicDir, 'index.html'), 'utf8');
+assert.ok(generatedHtml.includes('<html lang="ru">'));
+assert.ok(generatedHtml.includes('WEBCRAFT'));
+assert.ok(!generatedHtml.includes('Daily Design'));
 const files = await fs.readdir(path.join(source, 'modules'));
 for (const module of report.preservedModules) {
   const original = (await fs.readFile(path.join(source, 'modules', files.find(file => file.endsWith(`-${module.name}.js`))), 'utf8')).trim();
