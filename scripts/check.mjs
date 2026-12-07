@@ -42,7 +42,7 @@ const projects = JSON.parse(await fs.readFile(path.join(publicDir, 'remote/cms/p
 assert.equal(projects.length, 14); assert.equal(new Set(projects.map(p => p.slug)).size, 14);
 assert.equal(new Set(projects.map(p => p.video.url)).size, 14, '当前卡片媒体标识必须独立');
 for (const project of projects) {
-  assert.match(project.projectURL, /^https:\/\/github\.com\/Snychng/);
+  assert.equal(project.projectURL, '#contact');
   for (const url of [project.video.url, project.video.thumbnail, project.projectLogo.url]) {
     assert.ok((await fs.stat(path.join(publicDir, url))).isFile(), url);
     assert.ok(!/\.mp4|remote\/media/.test(url));
