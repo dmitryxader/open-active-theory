@@ -25,8 +25,15 @@ function json(res, data, status = 200) {
   res.end(JSON.stringify(data));
 }
 async function readBody(req, maxBytes = 65536) {
-  let body = '';
-  for await (const chunk of req) { body += chunk; if (Buffer.byteLength(body) > maxBytes) throw new Error('请求过大'); }
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += bytes.length;
+    if (size > maxBytes) throw new Error('请求过大');
+    chunks.push(bytes);
+  }
+  const body = Buffer.concat(chunks).toString('utf8');
   return body ? JSON.parse(body) : {};
 }
 async function assistant(req, res, action) {
@@ -160,6 +167,10 @@ async function adminApi(req, res, pathname) {
 }
 
 const server = http.createServer(async (req, res) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   try {
     const pathname = decodeURIComponent(new URL('http://localhost' + req.url).pathname).replace(/^\/+/, '/');
     if (pathname === '/__health') return json(res, { ok: true, missing: [...missing.entries()].map(([path, count]) => ({ path, count })) });
@@ -261,7 +272,7 @@ function leave(socket) {
   if (!room.members.size) rooms.delete(room.id);
   socket.room = null;
 }
-const wss = new WebSocketServer({ server, path: '/ws', handleProtocols: () => 'permessage-deflate' });
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 256 * 1024, perMessageDeflate: false });
 wss.on('connection', socket => {
   socket.playerId = crypto.randomUUID();
   socket.on('message', (buffer, binary) => {
