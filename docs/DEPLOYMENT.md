@@ -59,9 +59,18 @@ docker compose up -d --build
 
 The persistent volume is retained across container rebuilds. Verify the homepage, `/admin/`, project details, contact links, uploads and WebSocket-dependent features after each update.
 
+## Hosting costs and Cloudflare
+
+This repository is a Node.js HTTP/WebSocket server with a writable persistent filesystem. Cloudflare Pages static hosting alone cannot run the admin API, upload storage or WebSocket room service.
+
+The connected Cloudflare account was checked during project work. Its Containers API returned an explicit requirement for the Workers Paid plan. Therefore Cloudflare Containers is not a verified free deployment route for this project, and no paid resource was created. Do not switch on a paid plan without reviewing current pricing and approving the recurring cost.
+
+A genuinely free static host would only publish the front-end files; it would **not** provide a working admin panel, persistent uploads or room synchronization. Do not describe that as a complete WEBCRAFT deployment.
+
 ## Current limitations
 
-- The container image and deployment files are prepared in the repository; no production host or domain has been provisioned by this commit.
+- The container image and deployment files are prepared in the repository; no production host or domain has been provisioned.
 - A public deployment still requires a host with persistent storage and HTTPS.
 - The admin token must be generated and stored by the deployment owner.
+- GitHub Actions currently has no reported run or status for the latest branch commit, so CI has not verified this revision.
 - Browser-based production acceptance and a backup/restore drill remain required before treating the service as production-ready.
