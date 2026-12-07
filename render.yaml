@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: webcraft
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /__health
+    autoDeploy: true
+    envVars:
+      - key: WEBCRAFT_ADMIN_TOKEN
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
+      - key: CLOUDFLARE_ACCOUNT_ID
+        value: 34ba60f7fe4fccb2d78f12b4c37306b3
+      - key: CLOUDFLARE_D1_DATABASE_ID
+        value: 9684e631-2459-4df9-beb1-d06fbb29c840
+      - key: CLOUDFLARE_KV_NAMESPACE_ID
+        value: 5ec01d0f9d6b41b899d483d341d35f9a
+      - key: WEBCRAFT_REQUIRE_REMOTE_STORAGE
+        value: "true"
+      - key: WEBCRAFT_STORAGE_DIR
+        value: /tmp/webcraft
