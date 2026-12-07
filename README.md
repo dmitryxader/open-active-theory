@@ -103,7 +103,8 @@ PORT=4200 npm run dev
 | 实时渲染 | WebGL、GLSL | 光学材质、GPU 粒子、流体、离屏纹理和后期合成 |
 | 内容与配置 | ES Modules、UIL、JSON | 品牌、作品、场景配置及资源映射 |
 | 素材构建 | Three.js、opentype、Sharp | W 模型、字体轮廓、字标贴图与图标生成 |
-| Node.js 本地服务 | Node.js HTTP、ws | Локальный запуск, Range, глубокие ссылки, поиск и комнаты |\n| Бесплатный runtime | Cloudflare Workers、D1 | Публичный API, CMS, админка и хранение контента |
+| Node.js 本地服务 | Node.js HTTP、ws | Локальный запуск, Range, глубокие ссылки, поиск и комнаты |
+| Бесплатный runtime | Cloudflare Workers、D1 | Публичный API, CMS, админка и хранение контента |
 | 工程验证 | Playwright、Node.js assert、GitHub Actions | 资源与参数核验、桌面/移动端交互和 CI |
 
 **Three.js 用于构建品牌几何；浏览器的场景渲染仍由 Hydra 完成。** opentype 使用 Three.js 附带的模块，具体依赖版本锁定在 `package-lock.json`。
@@ -183,7 +184,9 @@ open-active-theory/
 │   ├── content.mjs              # 从 data/site-content.json 读取内容
 │   └── assets/                  # 字体、轮廓、字标与封面输入
 ├── vendor/activetheory/          # 发布版基线、模块、UIL 与来源记录
-├── data/site-content.json       # 品牌、服务、联系方式与演示项目\n├── public/                      # 网站生成物和必要运行资源\n│   └── admin/index.html         # 移动端管理面板
+├── data/site-content.json       # 品牌、服务、联系方式与演示项目
+├── public/                      # 网站生成物和必要运行资源
+│   └── admin/index.html         # 移动端管理面板
 ├── scripts/
 │   ├── build.mjs                # 内容适配、几何与贴图构建
 │   ├── server.mjs               # HTTP、检索和 WebSocket
