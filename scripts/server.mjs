@@ -304,17 +304,33 @@ wss.on('connection', (socket, request) => {
       }
       const data = JSON.parse(text), event = data._evt;
       if (event === 'findAny') {
-        let room = !data.forceNewRoom && [...rooms.values()].find(r => r.type === data.type && r.members.size < r.max);
+        const type = typeof data.type === 'string' && /^[a-zA-Z0-9_-]{1,48}$/.test(data.type) ? data.type : '';
+        if (!type) return send(socket, 'findAny_response', { id: null, success: false });
+        let room = !data.forceNewRoom && [...rooms.values()].find(r => r.type === type && r.members.size < r.max);
         if (!room) {
-          room = { id: `${data.type}/${crypto.randomUUID()}`, type: data.type, members: new Set(), max: 2 };
+          if (rooms.size >= 1000) return send(socket, 'findAny_response', { id: null, success: false });
+          room = { id: `${type}/${crypto.randomUUID()}`, type, members: new Set(), max: 2 };
           rooms.set(room.id, room);
+          const pendingId = room.id;
+          const expiry = setTimeout(() => {
+            const pending = rooms.get(pendingId);
+            if (pending && pending.members.size === 0) rooms.delete(pendingId);
+          }, 30000);
+          expiry.unref?.();
         }
         return send(socket, 'findAny_response', { id: room.id });
       }
       if (event === 'join' || event === 'watch') {
+        if (typeof data.id !== 'string' || data.id.length > 160 || !/^[a-zA-Z0-9_-]{1,48}(?:\/[a-zA-Z0-9_-]{1,100})?$/.test(data.id)) {
+          return send(socket, `${event}_response`, { success: false });
+        }
         leave(socket);
         let room = rooms.get(data.id);
-        if (!room) { room = { id: data.id, type: data.id.split('/')[0], members: new Set(), max: data.MAX_IN_ROOM || 2 }; rooms.set(room.id, room); }
+        if (!room) {
+          if (rooms.size >= 1000) return send(socket, `${event}_response`, { success: false });
+          room = { id: data.id, type: data.id.split('/')[0], members: new Set(), max: 2 };
+          rooms.set(room.id, room);
+        }
         if (room.members.size >= room.max) return send(socket, `${event}_response`, { success: false });
         const previous = [...room.members];
         socket.user = data.user || {}; socket.room = room; room.members.add(socket); room.host ||= socket.playerId;
