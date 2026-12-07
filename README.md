@@ -177,7 +177,7 @@ open-active-theory/
 │   ├── content.mjs              # 品牌、slogan、链接与 14 项研究
 │   └── assets/                  # 字体、轮廓、字标与封面输入
 ├── vendor/activetheory/          # 发布版基线、模块、UIL 与来源记录
-├── public/                      # 网站生成物和必要运行资源
+├── public/\n│   ├── admin/index.html         # 移动端管理面板\n│   └── ...                      # 网站生成物和必要运行资源
 ├── scripts/
 │   ├── build.mjs                # 内容适配、几何与贴图构建
 │   ├── server.mjs               # HTTP、检索和 WebSocket
@@ -196,13 +196,13 @@ open-active-theory/
 
 | 需要修改的内容 | 编辑入口 |
 | --- | --- |
-| 品牌、slogan、GitHub、作品名称/描述/标签 | [src/content.mjs](src/content.mjs) |
+| 品牌、联系方式、服务和作品内容 | [data/site-content.json](data/site-content.json) 与 [管理面板说明](docs/ADMIN.md) |
 | 封面与背景图片 | [src/assets/covers/](src/assets/covers/) 及作品配置中的媒体映射 |
 | D 轮廓、字标、字体 | [src/assets/](src/assets/) |
 | 内容适配与几何生成规则 | [scripts/build.mjs](scripts/build.mjs) |
 | 服务端查询和同步协议 | [scripts/server.mjs](scripts/server.mjs) |
 
-修改输入后执行：
+在线运行时可通过 `/admin/` 面板编辑品牌、联系方式、服务、项目和图片，无需改代码。生产部署需要 Node.js 服务、HTTPS、`WEBCRAFT_ADMIN_TOKEN` 和持久化磁盘；具体设置见 [docs/ADMIN.md](docs/ADMIN.md)。\n\n修改仓库中的默认内容后执行：
 
 ```bash
 npm run build
