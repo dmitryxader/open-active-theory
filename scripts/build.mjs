@@ -114,6 +114,9 @@ app = replace(app, app.slice(infoStart, infoEnd), `${brand}. ${slogan} We design
 app = app.replaceAll('Get more information about Active Theory, the agency that created this website.', `Get more information about ${brand}, the website studio shown here.`)
   .replaceAll('Open the contact modal for Active Theory.', `Open the contact modal for ${brand}.`)
   .replaceAll('Please use the provided email to reach out.', 'Use one of the contact channels shown here.');
+for (const channel of ['max', 'whatsapp', 'telegram', 'email']) {
+  assert.ok(app.includes(JSON.stringify('https://webcraft.invalid/' + channel)), 'Контактный канал не подготовлен к настройке из админ-панели: ' + channel);
+}
 await write('assets/js/app.1780406240914.js', app);
 
 let html = await fs.readFile(path.join(reference, 'index.html'), 'utf8');
