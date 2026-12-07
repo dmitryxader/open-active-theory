@@ -187,6 +187,8 @@ open-active-theory/
 ├── data/site-content.json       # 品牌、服务、联系方式与演示项目
 ├── public/                      # 网站生成物和必要运行资源
 │   └── admin/index.html         # 移动端管理面板
+├── worker/index.js              # Cloudflare Workers runtime
+├── wrangler.toml                # D1 binding и Workers config
 ├── scripts/
 │   ├── build.mjs                # 内容适配、几何与贴图构建
 │   ├── server.mjs               # HTTP、检索和 WebSocket
