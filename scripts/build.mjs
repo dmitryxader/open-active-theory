@@ -84,7 +84,7 @@ await adaptModule('ContactUI', input => {
     ['"https://jobs.lever.co/activetheory"', JSON.stringify(github)],
     ['"https://www.instagram.com/activetheory"', JSON.stringify(github)],
     ['"https://www.linkedin.com/company/active-theory/"', JSON.stringify(github)],
-    ['"https://twitter.com/active_theory"', '"https://github.com/Snychng"'],
+    ['"https://twitter.com/active_theory"', JSON.stringify(github)],
     ['"Instagram"', '"Telegram"'], ['"Linked in"', '"WhatsApp"'], ['"Twitter"', '"MAX"'],
     ['assets/images/ui/ig.png', 'assets/daily/github.png'], ['assets/images/ui/in.png', 'assets/daily/monogram.png'], ['assets/images/ui/tw.png', 'assets/daily/github.png']
   ];
