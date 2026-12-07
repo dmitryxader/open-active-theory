@@ -223,22 +223,20 @@ async function dynamicApp(request, env, ctx, content, updatedAt) {
     [JSON.stringify("https://webcraft.invalid/telegram"), JSON.stringify(c.telegram || "#contact")],
     [JSON.stringify("https://webcraft.invalid/email"), JSON.stringify(c.email ? "mailto:" + c.email : "#contact")]
   ]);
-  const escaped = Array.from(replacements.keys()).map(value => value.replace(/[|\\{}()[\]^$+*?.]/g, "\\  let script = await asset.text();
-  const c = content.contacts || {};
-  const summary = [["MAX",c.max],["WHATSAPP",c.whatsapp],["TELEGRAM",c.telegram],["EMAIL",c.email]].filter(([,v]) => v).map(([label]) => label).join(" · ") || "CONTACTS COMING SOON";
-  script = script.replaceAll(JSON.stringify("CONTACTS COMING SOON"), JSON.stringify(summary))
-    .replaceAll(JSON.stringify("MAX · WHATSAPP · TELEGRAM — CONTACTS COMING SOON"), JSON.stringify(summary));
-  const defaultAbout = DEFAULT_BRAND + ". " + DEFAULT_SLOGAN + " We design and build websites and digital products for businesses in Russia.";
-  const currentAbout = content.brand + ". " + content.slogan + " We design and build websites and digital products for businesses in Russia.";
-  script = script.replaceAll(defaultAbout, currentAbout);
-  const replacements = {
-    "https://webcraft.invalid/max": c.max || "#contact",
-    "https://webcraft.invalid/whatsapp": c.whatsapp || "#contact",
-    "https://webcraft.invalid/telegram": c.telegram || "#contact",
-    "https://webcraft.invalid/email": c.email ? "mailto:" + c.email : "#contact"
-  };
-  for (const [from,to] of Object.entries(replacements)) script = script.replaceAll(JSON.stringify(from), JSON.stringify(to));"));
-  script = script.replace(new RegExp(escaped.join("|"), "g"), match => replacements.get(match));
+  const keys = Array.from(replacements.keys());
+  const chunks = [];
+  let cursor = 0;
+  while (cursor < script.length) {
+    let next = -1, token = "";
+    for (const key of keys) {
+      const index = script.indexOf(key, cursor);
+      if (index >= 0 && (next < 0 || index < next)) { next = index; token = key; }
+    }
+    if (next < 0) { chunks.push(script.slice(cursor)); break; }
+    chunks.push(script.slice(cursor, next), replacements.get(token));
+    cursor = next + token.length;
+  }
+  script = chunks.join("");
   const result = contentResponse(script, "text/javascript; charset=utf-8", "public, max-age=300");
   ctx.waitUntil(caches.default.put(cacheKey, result.clone()));
   return result;
