@@ -206,7 +206,7 @@ open-active-theory/
 | 内容适配与几何生成规则 | [scripts/build.mjs](scripts/build.mjs) |
 | 服务端查询和同步协议 | [scripts/server.mjs](scripts/server.mjs) |
 
-在线运行时可通过 `/admin/` 面板编辑品牌、联系方式、服务、项目和图片，无需改代码。生产部署需要 Node.js 服务、HTTPS、`WEBCRAFT_ADMIN_TOKEN` 和持久化磁盘；具体设置见 [docs/ADMIN.md](docs/ADMIN.md)。当前功能分支已启用 GitHub Actions 检查（push / pull request / 手动触发）。
+在线运行时可通过 `/admin/` 面板编辑品牌、联系方式、服务、项目和图片，无需改代码。生产部署需要 Node.js 服务、HTTPS、`WEBCRAFT_ADMIN_TOKEN` 和持久化磁盘；具体设置见 [docs/ADMIN.md](docs/ADMIN.md)。功能分支已配置 GitHub Actions（push / pull request / 手动触发）；由于这是 Fork，仓库所有цу должен сначала включить workflows во вкладке Actions. Инструкция: [первый запуск CI](docs/DEPLOYMENT.md#первый-запуск-проверок-github-actions-в-fork).
 
 修改仓库中的默认内容后执行：
 
