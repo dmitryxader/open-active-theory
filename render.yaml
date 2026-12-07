@@ -10,7 +10,7 @@ services:
     autoDeploy: true
     envVars:
       - key: WEBCRAFT_ADMIN_TOKEN
-        sync: false
+        generateValue: true
       - key: CLOUDFLARE_API_TOKEN
         sync: false
       - key: CLOUDFLARE_ACCOUNT_ID
