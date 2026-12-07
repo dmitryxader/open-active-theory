@@ -137,6 +137,16 @@ function validateSiteContent(data) {
     studies: data.studies.map((item, index) => ({ ...item, priority: index + 1, clientName: item.clientName || data.brand + ' / Концепт' }))
   };
 }
+const authFailures = new Map();
+function recordAuthFailure(req) {
+  const now = Date.now(), key = req.socket.remoteAddress || 'unknown';
+  if (authFailures.size > 5000) for (const [ip, entry] of authFailures) if (now - entry.startedAt > 60_000) authFailures.delete(ip);
+  const entry = authFailures.get(key);
+  if (!entry || now - entry.startedAt >= 60_000) { authFailures.set(key, { startedAt: now, count: 1 }); return true; }
+  if (entry.count >= 20) return false;
+  entry.count++;
+  return true;
+}
 function authorized(req) {
   const expected = process.env.WEBCRAFT_ADMIN_TOKEN || '';
   const supplied = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -148,7 +158,11 @@ async function adminApi(req, res, pathname) {
   if (!process.env.WEBCRAFT_ADMIN_TOKEN || process.env.WEBCRAFT_ADMIN_TOKEN.length < 24) {
     return json(res, { error: 'Админ API не настроен: задайте WEBCRAFT_ADMIN_TOKEN длиной не менее 24 символов' }, 503);
   }
-  if (!authorized(req)) return json(res, { error: 'Неверный токен доступа' }, 401);
+  if (!authorized(req)) {
+    if (!recordAuthFailure(req)) return json(res, { error: 'Слишком много неудачных попыток. Повторите через минуту.' }, 429);
+    return json(res, { error: 'Неверный токен доступа' }, 401);
+  }
+  authFailures.delete(req.socket.remoteAddress || 'unknown');
   if (pathname === '/api/admin/content' && req.method === 'GET') return json(res, await readSiteContent());
   if (pathname === '/api/admin/content' && req.method === 'PUT') {
     let data;
