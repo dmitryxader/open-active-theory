@@ -39,10 +39,22 @@ async function assistant(req, res, action) {
   if (action === 'createMessage') { thread.query = data.content || ''; return json(res, { message: thread.query }); }
   if (action === 'createRun') {
     const projects = JSON.parse(await fsp.readFile(path.join(publicDir, 'remote/cms/projects-dev.json'), 'utf8'));
-    const translations = [['色散', 'dispersion'], ['星环', 'star ring'], ['画廊', 'gallery'], ['环绕', 'orbit'], ['弹弓', 'slingshot'], ['光爆', 'genesis'], ['玻璃', 'glass'], ['动效', 'motion'], ['交互', 'interaction']];
+    const translations = [
+      ['недвижимость', 'real estate'], ['магазин', 'e-commerce'], ['интернет-магазин', 'e-commerce'],
+      ['корпоративный сайт', 'corporate'], ['корпоративный', 'corporate'], ['портфолио', 'portfolio'],
+      ['автомобиль', 'automotive'], ['авто', 'automotive'], ['ресторан', 'restaurant'],
+      ['образование', 'education'], ['приложение', 'mobile app'], ['мероприятие', 'event'],
+      ['услуги', 'digital service'], ['лендинг', 'landing'], ['анимация', 'motion'],
+      ['色散', 'dispersion'], ['星环', 'star ring'], ['画廊', 'gallery'], ['环绕', 'orbit'],
+      ['弹弓', 'slingshot'], ['光爆', 'genesis'], ['玻璃', 'glass'], ['动效', 'motion'], ['交互', 'interaction']
+    ];
     let query = thread.query.toLowerCase();
     translations.forEach(([a, b]) => { query = query.replaceAll(a, b); });
-    const terms = query.match(/[a-z0-9]+/g)?.filter(x => x.length > 2 && !['the', 'and', 'for', 'looking', 'show', 'what', 'are', 'you', 'some', 'projects', 'can', 'please'].includes(x)) || [];
+    const terms = query.match(/[a-zа-яё0-9]+/gi)?.filter(x => x.length > 2 && ![
+      'the', 'and', 'for', 'looking', 'show', 'what', 'are', 'you', 'some', 'projects', 'can', 'please',
+      'для', 'или', 'это', 'как', 'мне', 'нужен', 'нужна', 'нужно', 'сайт', 'сайты', 'покажи', 'есть',
+      'под', 'при', 'над', 'без', 'чтобы', 'который', 'которая', 'которые'
+    ].includes(x)) || [];
     const ranked = projects.map(project => {
       const fields = `${project.name} ${project.clientName} ${project.tags} ${project.description}`.toLowerCase();
       return { project, score: terms.reduce((n, term) => n + (fields.includes(term) ? (project.name.toLowerCase().includes(term) ? 5 : 1) : 0), 0) };
@@ -50,7 +62,7 @@ async function assistant(req, res, action) {
     thread.project = ranked[0].project;
     return json(res, { slug: thread.project.slug });
   }
-  if (action === 'listMessage') return json(res, { text: thread.project?.description || 'Explore our selected work.' });
+  if (action === 'listMessage') return json(res, { text: thread.project?.description || 'Посмотрите демонстрационные концепты WEBCRAFT.' });
   return json(res, { error: 'Unsupported operation' }, 404);
 }
 
@@ -152,4 +164,4 @@ wss.on('connection', socket => {
   });
   socket.on('close', () => leave(socket));
 });
-server.listen(port, '0.0.0.0', () => console.log(`Daily Design · 原站动效：http://localhost:${server.address().port}`));
+server.listen(port, '0.0.0.0', () => console.log(`WEBCRAFT · сайт：http://localhost:${server.address().port}`));
