@@ -61,7 +61,7 @@ const placeholder = 'data:video/mp4;base64,AAAAHGZ0eXBNNAACAAACAGlzb21pc28ybXA0M
 app = replace(app, placeholder, 'assets/daily/cover-dispersion.jpg', '作品初始媒体');
 
 await adaptModule('WorkDetailContent', input => {
-  let out = replace(input, '_this.video=document.createElement("video")', '_this.video=document.createElement("img"),_this.video.play=_=>{},_this.video.pause=_=>{},_this.video.alt="Daily Design study cover",_this.video.style.maxHeight="100%",_this.video.style.objectFit="contain"', '详情全屏媒体使用图片');
+  let out = replace(input, '_this.video=document.createElement("video")', '_this.video=document.createElement("img"),_this.video.play=_=>{},_this.video.pause=_=>{},_this.video.alt="WEBCRAFT concept cover",_this.video.style.maxHeight="100%",_this.video.style.objectFit="contain"', '详情全屏媒体使用图片');
   out = replace(out, '"Close Video"', '"Close Image"', '全屏关闭标签');
   out = replace(out, '"Open fullscreen video"', '"Open fullscreen image"', '全屏打开标签');
   out = replace(out, 'color:color})=>{_this.layers.title.setText(title)', 'color:color,thumbnailURL:thumbnailURL})=>{_this.video.src=thumbnailURL;_this.video.alt=title;_this.layers.title.setText(title)', '详情绑定当前封面');
@@ -73,11 +73,11 @@ app = replace(app, 'assets/video/reel-frame.jpg', 'assets/daily/hero.jpg', '全�
 await adaptModule('ContactUI', input => {
   let out = input;
   const entries = [
-    ['"CONTACT US"', '"DAILY DESIGN .ART"'], ['"Contact Us"', '"Daily Design .Art"'],
+    ['"CONTACT US"', JSON.stringify(brand)], ['"Contact Us"', JSON.stringify(brand)],
     ['"LAX"', '"UI"'], ['"SYD"', '"UX"'], ['"NYC"', '"UX"'], ['"AMS"', '"ART"'],
     ['"Los Angeles"', '"User Interface"'], ['"New York City"', '"User Experience"'], ['"Amsterdam"', '"Art"'],
     ['"Privacy Notice"', '"Source Code"'], ['"Newsletter Signup"', '"Design Experiments"'], ['"Careers"', '"GitHub Profile"'],
-    ['"HELLO@ACTIVETHEORY.NET"', '"GITHUB.COM/SNYCHNG"'], ['"Email us at hello@activetheory.net"', '"Find Daily Design on GitHub"'],
+    ['"HELLO@ACTIVETHEORY.NET"', '"CONTACTS COMING SOON"'], ['"Email us at hello@activetheory.net"', '"MAX · WHATSAPP · TELEGRAM — CONTACTS COMING SOON"'],
     ['"mailto:hello@activetheory.net"', JSON.stringify(github)],
     ['"https://mailchi.mp/activetheory/newsletter"', JSON.stringify(github)],
     ['"https://activetheory.notion.site/privacy"', JSON.stringify(github)],
@@ -128,11 +128,11 @@ const uil = JSON.parse(await fs.readFile(path.join(frozen, 'uil.1780406240914.js
 const changedUIL = [];
 function set(key, value) { assert.ok(key in uil, key); changedUIL.push({ key, before: uil[key], after: value }); uil[key] = value; }
 set('INPUT_Element_3_About_text3d_text', 'Daily\nDesign\n.Art');
-set('INPUT_Element_4_About_text3d_text', 'Explore the art of UI,\none day at a time.\n\nUI / UX / Motion\n\nA collection of interfaces, optical materials and playful interactions.');
+set('INPUT_Element_4_About_text3d_text', 'Сайты любой сложности.\nДизайн / Разработка / Поддержка.\n\nWEBCRAFT — цифровые решения для бизнеса.');
 set('INPUT_Element_5_WorkDetailContent_text3d_text', 'DISPERSION');
-set('INPUT_Element_8_WorkDetailContent_text3d_text', '2026\nDAILY DESIGN .ART\nUI / UX');
-set('INPUT_Element_15_CleanRoom_text3d_text', '// THE\nART ->');
-set('INPUT_Element_20_CleanRoom_text3d_text', 'a space for UI, UX and motion experiments, one day at a time');
+set('INPUT_Element_8_WorkDetailContent_text3d_text', '2026\nWEBCRAFT\nWEB / DIGITAL');
+set('INPUT_Element_15_CleanRoom_text3d_text', '// WEB\nCRAFT ->');
+set('INPUT_Element_20_CleanRoom_text3d_text', 'Создаём сайты и цифровые продукты для бизнеса');
 for (const [key, filename] of [
   ['INPUT_Config_2_About_geometry', 'monogram-home.json'],
   ['INPUT_Config_8_ParticleTest_geometry', 'monogram-home.json'],
