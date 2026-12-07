@@ -1,4 +1,39 @@
-# Production deployment
+# WEBCRAFT — бесплатное размещение
+
+## Текущая схема: Cloudflare Workers + D1
+
+Текущая бесплатная схема — Cloudflare Worker `webcraft` и D1 database `webcraft-content`. Публичный адрес: **https://webcraft-digital.workers.dev**. Worker развёрнут через Cloudflare API; его binding к D1 подтверждён чтением настроек аккаунта. Платный Workers Paid, Containers и R2 не подключались.
+
+### Компоненты
+
+- **Worker `webcraft`** — API, CMS-маршруты, админ-панель, локальный поиск и WebSocket-обработчик.
+- **D1 `webcraft-content`** — содержимое WEBCRAFT, настройки доступа и загружаемые изображения. Таблицы: `site_content`, `admin_config`, `uploads`.
+- **Статические файлы** — публичная папка репозитория раздаётся через jsDelivr с привязкой к конкретному Git-коммиту. Поэтому обновление сайта требует обновить SHA в `worker/index.js` и повторно загрузить Worker. Репозиторий и статические файлы публичны.
+- **Бесплатный адрес workers.dev** — отдельный домен покупать не нужно.
+
+### Ограничения текущей схемы
+
+- Загрузка одного изображения ограничена **1,2 МБ**; изображения хранятся в D1 в Base64. Для больших медиабиблиотек потребуется R2 или другой объектный storage, но R2 пока не включён.
+- WebSocket-комнаты и поисковые сессии находятся в памяти Worker и не являются долговременным хранилищем. При перезапуске изолята или распределении запросов между изолятами синхронизация может прерваться. Это не эквивалент отдельному Durable Object.
+- Поиск по портфолио — локальный подбор по ключевым словам, не внешний AI.
+- Статические файлы зависят от доступности jsDelivr и публичного GitHub-репозитория.
+- Админ-токен создан генератором SQLite и хранится в закрытой таблице `admin_config` базы D1. Не добавляйте его в GitHub, код сайта или публичные сообщения. При необходимости его можно заменить новым случайным значением в этой таблице.
+- Текущая версия Worker загружена в Cloudflare, но полноценная проверка внешним браузером, всех сцен WebGL, загрузки изображений и мобильного поведения ещё не завершена. Наличие успешного API-деплоя само по себе не доказывает, что вся страница прошла приёмку.
+
+### Проверка
+
+- Главная: [https://webcraft-digital.workers.dev/](https://webcraft-digital.workers.dev/)
+- Админ-панель: [https://webcraft-digital.workers.dev/admin/](https://webcraft-digital.workers.dev/admin/)
+- Health: [https://webcraft-digital.workers.dev/__health](https://webcraft-digital.workers.dev/__health)
+- Контент API: [https://webcraft-digital.workers.dev/remote/cms/projects-dev.json](https://webcraft-digital.workers.dev/remote/cms/projects-dev.json)
+
+Конфигурация D1 и Workers CLI хранится в [wrangler.toml](../wrangler.toml), код среды выполнения — [worker/index.js](../worker/index.js).
+
+---
+
+## Альтернативный вариант: Render Free + Cloudflare D1/KV
+
+Ниже оставлена альтернативная схема для запуска исходного Node.js HTTP/WebSocket-сервера. Она не используется текущим публичным Worker-деплоем. Render Free засыпает после 15 минут простоя и имеет ограничения по ресурсам и исходящему трафику. Подробные инструкции приведены для случая, если понадобится именно Node.js-версия.
 
 WEBCRAFT currently runs as a Node.js HTTP/WebSocket service. Do not deploy it as a static-only website: the admin API, dynamic CMS routes, uploads, local search and room synchronization require the server.
 
