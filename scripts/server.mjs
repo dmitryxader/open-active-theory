@@ -97,7 +97,7 @@ function validateSiteContent(data) {
     slugs.add(item.slug);
     if (typeof item.description !== 'string' || item.description.length > 1200) throw new Error('Описание проекта слишком длинное');
     if (typeof item.tags !== 'string' || item.tags.length > 200) throw new Error('Проверьте теги проекта');
-    if (!/^#[0-9a-f]{6}$/i.test(item.uiColor || '')) throw new Error('Цвет проекта должен быть в формате #RRGGBB');
+    if (!/^#?[0-9a-f]{6}$/i.test(item.uiColor || '')) throw new Error('Цвет проекта должен быть в формате #RRGGBB');
     if (!item.video || !safeAsset(item.video.thumbnail) || !safeAsset(item.video.url)) throw new Error('Укажите корректные URL обложки и медиа проекта');
     if (!item.projectLogo || !safeAsset(item.projectLogo.url)) throw new Error('Укажите корректный URL логотипа проекта');
     if (item.projectURL !== '#contact' && !validLink(item.projectURL || '')) throw new Error('Ссылка проекта должна быть https:// или #contact');
@@ -176,9 +176,11 @@ const server = http.createServer(async (req, res) => {
       const content = await readSiteContent();
       const file = pathname.endsWith('uil.json') ? 'uil.json' : 'uil.1780406240914.json';
       const uil = JSON.parse(await fsp.readFile(path.join(publicDir, 'assets/data', file), 'utf8'));
-      uil.INPUT_Element_3_About_text3d_text = content.brand.toUpperCase();
-      uil.INPUT_Element_4_About_text3d_text = content.brand.toUpperCase() + '\nWEBSITE DESIGN\nDEVELOPMENT\nDIGITAL EXPERIENCES';
-      uil.INPUT_Element_20_CleanRoom_text3d_text = content.services.map(x => x.toUpperCase()).join('\n');
+      const transliteration = { А:'A', Б:'B', В:'V', Г:'G', Д:'D', Е:'E', Ё:'E', Ж:'ZH', З:'Z', И:'I', Й:'I', К:'K', Л:'L', М:'M', Н:'N', О:'O', П:'P', Р:'R', С:'S', Т:'T', У:'U', Ф:'F', Х:'H', Ц:'TS', Ч:'CH', Ш:'SH', Щ:'SHCH', Ъ:'', Ы:'Y', Ь:'', Э:'E', Ю:'YU', Я:'YA' };
+      const toLatin = value => String(value).toUpperCase().replace(/[А-ЯЁ]/g, char => transliteration[char] ?? char).replace(/[^A-Z0-9 &.-]/g, '');
+      uil.INPUT_Element_3_About_text3d_text = toLatin(content.brand);
+      uil.INPUT_Element_4_About_text3d_text = toLatin(content.brand) + '\nWEBSITE DESIGN\nDEVELOPMENT\nDIGITAL EXPERIENCES';
+      uil.INPUT_Element_20_CleanRoom_text3d_text = content.services.map(toLatin).join('\n');
       return json(res, uil);
     }
     if (pathname === '/assets/js/app.1780406240914.js') {
