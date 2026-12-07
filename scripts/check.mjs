@@ -51,6 +51,11 @@ for (const project of projects) {
 }
 for (const filename of ['scripts/build.mjs', 'scripts/server.mjs', 'public/assets/js/app.1780406240914.js']) execFileSync(process.execPath, ['--check', path.join(root, filename)]);
 const base = process.env.PREVIEW_URL || 'http://localhost:4199';
+const homepage = await fetch(base + '/');
+assert.equal(homepage.status, 200);
+assert.equal(homepage.headers.get('x-content-type-options'), 'nosniff');
+assert.equal(homepage.headers.get('x-frame-options'), 'DENY');
+assert.equal(homepage.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
 assert.equal((await fetch(base + '/work/brand-experience')).status, 200);
 const response = await fetch(base + '/assets/geometry/daily/monogram-home.json'); assert.equal(response.status, 200);
 assert.ok((await response.json()).position.length > 1000);
@@ -79,15 +84,15 @@ const adminRead = await fetch(base + '/api/admin/content', { headers: adminHeade
 assert.equal(adminRead.status, 200);
 const originalContent = await adminRead.json();
 const testContent = structuredClone(originalContent);
-testContent.brand += ' TEST';
-testContent.slogan += ' TEST';
+testContent.brand += ' ТЕСТ';
+testContent.slogan += ' ТЕСТ';
 testContent.contacts.telegram = 'https://t.me/webcraft_test';
 try {
   const saved = await fetch(base + '/api/admin/content', { method: 'PUT', headers: adminHeaders, body: JSON.stringify(testContent) });
   assert.equal(saved.status, 200);
   assert.equal((await fetch(base + '/remote/cms/projects-dev.json').then(r => r.json())).length, originalContent.studies.length);
   assert.ok(JSON.stringify(await fetch(base + '/remote/cms/contact-dev.json').then(r => r.json())).includes('https://t.me/webcraft_test'));
-  assert.ok((await fetch(base + '/').then(r => r.text())).includes('WEBCRAFT TEST'));
+  assert.ok((await fetch(base + '/').then(r => r.text())).includes('WEBCRAFT ТЕСТ'));
   const liveUIL = await fetch(base + '/assets/data/uil.1780406240914.json').then(r => r.json());
   assert.ok(liveUIL.INPUT_Element_3_About_text3d_text.includes('WEBCRAFT TEST'));
   assert.ok(liveUIL.INPUT_Element_20_CleanRoom_text3d_text.includes('RAZRABOTKA'));
