@@ -170,8 +170,8 @@ for (const study of studies) {
     catch { await write(thumbnail.slice(1), await fs.readFile(path.join(originals, cover))); }
   }
   if (study.video.url && study.video.url.startsWith('/') && study.video.url !== thumbnail) {
-    const sourcePath = path.join(publicDir, thumbnail.replace(/^\\/+/, ''));
-    const targetPath = path.join(publicDir, study.video.url.replace(/^\\/+/, ''));
+    const sourcePath = path.join(publicDir, thumbnail.replace(/^\/+/, ''));
+    const targetPath = path.join(publicDir, study.video.url.replace(/^\/+/, ''));
     if (path.resolve(sourcePath) !== path.resolve(targetPath)) {
       await fs.mkdir(path.dirname(targetPath), { recursive: true });
       await fs.copyFile(sourcePath, targetPath);
