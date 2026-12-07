@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
+import { WebSocket } from 'ws';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
@@ -107,5 +108,29 @@ assert.equal(upload.status, 200);
 const uploaded = await upload.json();
 assert.match(uploaded.url, /^\/uploads\/[a-f0-9-]+\.png$/);
 assert.equal((await fetch(base + uploaded.url)).status, 200);
+
+// Invalid admin content must be a client error and must not overwrite saved data.
+const invalidContent = structuredClone(originalContent);
+invalidContent.brand = '<script>alert(1)</script>';
+const invalidSave = await fetch(base + '/api/admin/content', { method: 'PUT', headers: adminHeaders, body: JSON.stringify(invalidContent) });
+assert.equal(invalidSave.status, 400);
+assert.deepEqual(await fetch(base + '/api/admin/content', { headers: adminHeaders }).then(r => r.json()), originalContent);
+
+// Same-origin WebSocket connections remain available; cross-origin browser handshakes are rejected.
+async function websocketClose(origin, closeOnOpen = false) {
+  return await new Promise((resolve, reject) => {
+    const socket = new WebSocket(base.replace(/^http/, 'ws') + '/ws', { headers: { Origin: origin } });
+    let opened = false;
+    const timeout = setTimeout(() => { socket.terminate(); reject(new Error('WebSocket test timed out')); }, 5000);
+    socket.on('open', () => { opened = true; if (closeOnOpen) socket.close(1000); });
+    socket.on('close', code => { clearTimeout(timeout); resolve({ opened, code }); });
+    socket.on('error', error => { if (!opened) { clearTimeout(timeout); reject(error); } });
+  });
+}
+const allowedSocket = await websocketClose(base, true);
+assert.equal(allowedSocket.opened, true);
+assert.equal(allowedSocket.code, 1000);
+const blockedSocket = await websocketClose('https://attacker.example');
+assert.equal(blockedSocket.code, 1008);
 await fs.writeFile(path.join(root, '.artifacts/static-verification.json'), JSON.stringify({ passed: true, preservedModules: report.preservedModules.length, preservedUILFields: preservedFields, replacedContentFields: allowed.size, shadersIdentical: true, projectMedia: 14, services: ['deep-link', 'geometry', 'shader-readback', 'worker-range', 'local-search'] }, null, 2));
 console.log(`通过：${report.preservedModules.length} 个原版模块、${preservedFields} 项原版参数、GLSL 回读、14 项媒体、深链接、worker 资源与本地检索。`);
