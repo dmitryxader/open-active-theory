@@ -14,6 +14,7 @@ run("npx", ["cf", "build"]);
 const source = path.join(root, "public");
 const destination = path.join(root, ".cloudflare", "output", "v1", "assets");
 await fs.mkdir(destination, { recursive: true });
+await fs.rm(path.join(destination, "assets", "geometry", "tree_room", "tree.json"), { force: true });
 
 const excluded = new Set(["assets/geometry/tree_room/tree.json"]);
 const copied = [];
