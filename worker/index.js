@@ -246,7 +246,9 @@ function websocket(request) {
       }
       if(e==="join"||e==="watch"){
         if(typeof d.id!=="string"||d.id.length>160){wsSend(server,e+"_response",{success:false});return;}
-        leave(server); let room=rooms.get(d.id); if(!room){room={id:d.id,type:d.id.split("/")[0],members:new Set(),host:null};rooms.set(room.id,room);}
+        leave(server); let room=rooms.get(d.id);
+        if(!room&&rooms.size>=1000){wsSend(server,e+"_response",{success:false});return;}
+        if(!room){room={id:d.id,type:d.id.split("/")[0],members:new Set(),host:null};rooms.set(room.id,room);}
         if(room.members.size>=2){wsSend(server,e+"_response",{success:false});return;}
         const previous=[...room.members]; server.user=d.user||{};server._room=room;room.members.add(server);room.host=room.host||server._id;
         wsSend(server,e+"_response",{success:true,myID:server._id,host:room.host===server._id,players:[...room.members].map(m=>({id:m._id,data:m.user||{}}))});
