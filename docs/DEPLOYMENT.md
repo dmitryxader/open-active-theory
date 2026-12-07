@@ -17,10 +17,11 @@ WEBCRAFT currently runs as a Node.js HTTP/WebSocket service. Do not deploy it as
 
 1. В Render выберите **New → Blueprint** и подключите репозиторий `dmitryxader/open-active-theory`.
 2. Выберите ветку `feat/20261207/webcraft-brand-adaptation`. Render прочитает `render.yaml` и предложит создать сервис `webcraft` на плане **Free**.
-3. При создании задайте два секрета:
+3. В Cloudflare откройте **My Profile → API Tokens → Create Custom Token**. Создайте токен только с правами **Account D1 Edit** и **Account Workers KV Storage Edit**, ограничив Account Resources этим аккаунтом. Права Zone и глобальный доступ не нужны.
+4. При создании Render-сервиса задайте два секрета:
    - `WEBCRAFT_ADMIN_TOKEN` — случайная строка не короче 32 символов.
-   - `CLOUDFLARE_API_TOKEN` — API-токен Cloudflare с правами **Account D1 Edit** и **Account Workers KV Storage Edit** для этого аккаунта.
-4. Запустите деплой. После успешного запуска откройте URL `*.onrender.com` и проверьте `/__health`. В ответе должны быть `content: cloudflare-d1` и `uploads: cloudflare-kv`.
+   - `CLOUDFLARE_API_TOKEN` — созданный ограниченный API-токен Cloudflare.
+5. Запустите деплой. После успешного запуска откройте URL `*.onrender.com` и проверьте `/__health`. В ответе должны быть `content: cloudflare-d1` и `uploads: cloudflare-kv`.
 5. Админ-панель доступна по адресу `/admin/`.
 
 Не добавляйте Cloudflare API token в GitHub, исходники, `.env.example` или публичные комментарии. Он должен храниться только в секретах Render.
