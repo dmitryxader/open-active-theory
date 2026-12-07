@@ -30,11 +30,13 @@ async function readBody(req, maxBytes = 65536) {
   for await (const chunk of req) {
     const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     size += bytes.length;
-    if (size > maxBytes) throw new Error('请求过大');
+    if (size > maxBytes) { const error = new Error('请求过大'); error.statusCode = 413; throw error; }
     chunks.push(bytes);
   }
   const body = Buffer.concat(chunks).toString('utf8');
-  return body ? JSON.parse(body) : {};
+  if (!body) return {};
+  try { return JSON.parse(body); }
+  catch { const error = new Error('Некорректный JSON'); error.statusCode = 400; throw error; }
 }
 async function assistant(req, res, action) {
   const data = await readBody(req);
@@ -140,7 +142,9 @@ async function adminApi(req, res, pathname) {
   if (!authorized(req)) return json(res, { error: 'Неверный токен доступа' }, 401);
   if (pathname === '/api/admin/content' && req.method === 'GET') return json(res, await readSiteContent());
   if (pathname === '/api/admin/content' && req.method === 'PUT') {
-    const data = validateSiteContent(await readBody(req, 512 * 1024));
+    let data;
+    try { data = validateSiteContent(await readBody(req, 512 * 1024)); }
+    catch (error) { return json(res, { error: error.message }, error.statusCode || 400); }
     await fsp.mkdir(path.dirname(contentFile), { recursive: true });
     const temp = contentFile + '.tmp';
     await fsp.writeFile(temp, JSON.stringify(data, null, 2) + '\n', { mode: 0o600 });
@@ -252,7 +256,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(status, headers);
     if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file, { start, end }).pipe(res);
-  } catch (error) { if (!res.headersSent) json(res, { error: error.message }, 500); else res.destroy(); }
+  } catch (error) { if (!res.headersSent) json(res, { error: error.message }, error.statusCode || 500); else res.destroy(); }
 });
 
 // 原站 GameCenter 社区房间协议的本地实现，支持两端滚动、指针和详情同步。
