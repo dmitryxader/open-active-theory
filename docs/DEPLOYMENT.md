@@ -65,7 +65,22 @@ Open `/admin/` over HTTPS and enter the value of `WEBCRAFT_ADMIN_TOKEN`. The tok
 
 ## Reverse proxy
 
-An example Caddy configuration is in `deploy/Caddyfile.example`. Replace `your-domain.example` with a domain whose DNS points to the host, then load the file in Caddy. Caddy handles HTTPS certificates and WebSocket proxying automatically. The Compose file binds port 4199 to localhost only; do not expose it directly to the public internet.
+An example Caddy configuration is in `deploy/Caddyfile.example`. Replace `your-domain.example` with a domain whose DNS A/AAAA record points to the VM's public IP.
+
+On Ubuntu, install Caddy from its official repository:
+
+```bash
+sudo apt install -y debian-keyring debian-archive-keyring apt-transport-https curl
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list
+sudo apt update
+sudo apt install -y caddy
+sudo cp deploy/Caddyfile.example /etc/caddy/Caddyfile
+sudo nano /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+```
+
+Allow inbound TCP ports 80 and 443 in both the VM firewall and the cloud provider's network security rules. Caddy obtains and renews HTTPS certificates and proxies WebSocket upgrades automatically. The Compose file binds port 4199 to localhost only; do not expose it directly to the public internet.
 
 ## Updates
 
