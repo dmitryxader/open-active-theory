@@ -2,8 +2,8 @@
 
 <h1>Open Active Theory</h1>
 
-<p><strong>Daily Design .Art · WebGL 互动叙事与光学设计实验</strong></p>
-<p>Explore the art of UI, one day at a time.</p>
+<p><strong>WEBCRAFT · WebGL 互动叙事与光学设计实验</strong></p>
+<p>Сайты любой сложности. Дизайн, разработка и цифровые решения.</p>
 
 <p>
   <a href="https://github.com/Snychng/open-active-theory/actions/workflows/check.yml"><img src="https://github.com/Snychng/open-active-theory/actions/workflows/check.yml/badge.svg?branch=main" alt="Website checks"></a>
@@ -21,9 +21,9 @@
 
 </div>
 
-![Daily Design .Art 品牌场景：折射 D 模型与滚动转场](docs/images/brand-scene.png)
+![WEBCRAFT 品牌场景：折射 D 模型与滚动转场](docs/images/brand-scene.png)
 
-Open Active Theory 是一个可以独立克隆、构建和运行的 **Daily Design .Art 品牌网站**。项目基于 [Active Theory](https://activetheory.net/) 的公开 Hydra/WebGL 发布版，将品牌、模型、作品和媒体替换为自有 UI/UX 设计研究，同时保留原场景、镜头、粒子、流体、玻璃折射及交互机制。
+WEBCRAFT 是面向俄罗斯市场的网站开发工作室品牌。该仓库以公开的 Hydra/WebGL 实验项目为技术基础，逐步适配为 WEBCRAFT 展示网站。项目基于 [Active Theory](https://activetheory.net/) 的公开 Hydra/WebGL 发布版，将品牌、模型、作品和媒体替换为自有 UI/UX 设计研究，同时保留原场景、镜头、粒子、流体、玻璃折射及交互机制。
 
 源码、构建基线和运行资源均包含在仓库内。项目无需 API 密钥、在线 CMS 账户、相邻工作区或系统字体。
 
@@ -272,4 +272,4 @@ PREVIEW_URL=http://localhost:4200 npm run verify
 - 发布版来源、指纹与凭证移除记录：[vendor/activetheory/SOURCE.json](vendor/activetheory/SOURCE.json)。
 - Bodoni Moda 字体许可：[SIL Open Font License](src/assets/OFL.txt)。
 
-Daily Design .Art 品牌内容、D 几何、字标和封面适配由本项目提供。作品属于自有实验或概念研究。
+WEBCRAFT 品牌内容、D 几何、字标和封面适配由本项目提供。作品属于自有实验或概念研究。
