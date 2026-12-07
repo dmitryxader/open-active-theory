@@ -72,7 +72,7 @@ PORT=4200 npm run dev
 
 | 首屏 · W 模型与粒子 | 作品墙 · 螺旋布局与折射卡片 |
 | --- | --- |
-| <img src="docs/images/home.png" width="380" alt="首屏 D 模型、粒子与双螺旋"> | <img src="docs/images/work.png" width="380" alt="UI/UX 作品墙与玻璃卡片"> |
+| <img src="docs/images/home.png" width="380" alt="首屏 W 模型、粒子与双螺旋"> | <img src="docs/images/work.png" width="380" alt="UI/UX 作品墙与玻璃卡片"> |
 
 | 光学实验 · 六边形空间 | 作品详情 · 静态封面与内容 |
 | --- | --- |
@@ -96,7 +96,7 @@ PORT=4200 npm run dev
 | 网页运行时 | JavaScript、Hydra、GLUI | 场景生命周期、状态、相机、渲染调度、文字与交互 |
 | 实时渲染 | WebGL、GLSL | 光学材质、GPU 粒子、流体、离屏纹理和后期合成 |
 | 内容与配置 | ES Modules、UIL、JSON | 品牌、作品、场景配置及资源映射 |
-| 素材构建 | Three.js、opentype、Sharp | D 模型、字体轮廓、字标贴图与图标生成 |
+| 素材构建 | Three.js、opentype、Sharp | W 模型、字体轮廓、字标贴图与图标生成 |
 | 本地服务 | Node.js HTTP、ws | 资源读取、Range、深链接、作品查询与房间同步 |
 | 工程验证 | Playwright、Node.js assert、GitHub Actions | 资源与参数核验、桌面/移动端交互和 CI |
 
@@ -272,4 +272,4 @@ PREVIEW_URL=http://localhost:4200 npm run verify
 - 发布版来源、指纹与凭证移除记录：[vendor/activetheory/SOURCE.json](vendor/activetheory/SOURCE.json)。
 - Bodoni Moda 字体许可：[SIL Open Font License](src/assets/OFL.txt)。
 
-WEBCRAFT 品牌内容、D 几何、字标和封面适配由本项目提供。作品属于自有实验或概念研究。
+WEBCRAFT 品牌内容、W 几何、字标和封面适配由本项目提供。作品属于自有实验或概念研究。
