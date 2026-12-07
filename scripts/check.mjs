@@ -102,9 +102,12 @@ try {
   assert.ok((await fetch(base + '/').then(r => r.text())).includes('WEBCRAFT ТЕСТ'));
   const liveUIL = await fetch(base + '/assets/data/uil.1780406240914.json').then(r => r.json());
   assert.ok(liveUIL.INPUT_Element_3_About_text3d_text.includes('WEBCRAFT TEST'));
+  assert.ok(liveUIL.INPUT_Element_4_About_text3d_text.includes('TEST'));
   assert.ok(liveUIL.INPUT_Element_20_CleanRoom_text3d_text.includes('RAZRABOTKA'));
   assert.ok((await fetch(base + '/assets/daily/wordmark.svg').then(r => r.text())).includes('WEBCRAFT TEST'));
-  assert.ok((await fetch(base + '/assets/js/app.1780406240914.js').then(r => r.text())).includes('https://t.me/webcraft_test'));
+  const liveScript = await fetch(base + '/assets/js/app.1780406240914.js').then(r => r.text());
+  assert.ok(liveScript.includes('https://t.me/webcraft_test'));
+  assert.ok(liveScript.includes('Сайты любой сложности. Дизайн, разработка и цифровые решения. ТЕСТ'));
 } finally {
   const restored = await fetch(base + '/api/admin/content', { method: 'PUT', headers: adminHeaders, body: JSON.stringify(originalContent) });
   assert.equal(restored.status, 200);
