@@ -127,7 +127,7 @@ await write('index.html', html);
 const uil = JSON.parse(await fs.readFile(path.join(frozen, 'uil.1780406240914.json'), 'utf8'));
 const changedUIL = [];
 function set(key, value) { assert.ok(key in uil, key); changedUIL.push({ key, before: uil[key], after: value }); uil[key] = value; }
-set('INPUT_Element_3_About_text3d_text', 'Daily\nDesign\n.Art');
+set('INPUT_Element_3_About_text3d_text', 'WEB\\nCRAFT');
 set('INPUT_Element_4_About_text3d_text', 'Сайты любой сложности.\nДизайн / Разработка / Поддержка.\n\nWEBCRAFT — цифровые решения для бизнеса.');
 set('INPUT_Element_5_WorkDetailContent_text3d_text', 'DISPERSION');
 set('INPUT_Element_8_WorkDetailContent_text3d_text', '2026\nWEBCRAFT\nWEB / DIGITAL');
