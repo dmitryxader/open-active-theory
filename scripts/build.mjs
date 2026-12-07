@@ -91,6 +91,8 @@ await adaptModule('ContactUI', input => {
   for (const [a, b] of entries) out = replace(out, a, b, `联系内容 ${a}`);
   return out;
 });
+app = replace(app, '"https://activetheory.notion.site/privacy"', JSON.stringify('https://webcraft.invalid/whatsapp'), 'cookie notice contact destination');
+
 await adaptModule('ChatDOM', input => {
   let out = input;
   for (const [a, b] of [
