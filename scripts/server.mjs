@@ -356,5 +356,6 @@ wss.on('connection', (socket, request) => {
     } catch (error) { send(socket, 'protocol_error', { message: error.message }); }
   });
   socket.on('close', () => leave(socket));
+  socket.on('error', () => leave(socket));
 });
 server.listen(port, '0.0.0.0', () => console.log(`WEBCRAFT · сайт：http://localhost:${server.address().port}`));
