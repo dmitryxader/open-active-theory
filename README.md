@@ -7,7 +7,7 @@
 
 <p>
   <a href="https://github.com/dmitryxader/open-active-theory/actions/workflows/check.yml"><img src="https://github.com/dmitryxader/open-active-theory/actions/workflows/check.yml/badge.svg?branch=feat%2F20261207%2Fwebcraft-brand-adaptation" alt="Website checks"></a>
-  <img src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&amp;logoColor=white" alt="Node.js 20 or newer">
+  <img src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&amp;logoColor=white" alt="Node.js 22">
   <img src="https://img.shields.io/badge/Rendering-WebGL%20%2F%20GLSL-111111" alt="WebGL and GLSL rendering">
 </p>
 
@@ -178,10 +178,10 @@ flowchart LR
 ```text
 open-active-theory/
 ├── src/
-│   ├── content.mjs              # 品牌、slogan、链接与 14 项研究
+│   ├── content.mjs              # 从 data/site-content.json 读取内容
 │   └── assets/                  # 字体、轮廓、字标与封面输入
 ├── vendor/activetheory/          # 发布版基线、模块、UIL 与来源记录
-├── public/\n│   ├── admin/index.html         # 移动端管理面板\n│   └── ...                      # 网站生成物和必要运行资源
+├── data/site-content.json       # 品牌、服务、联系方式与演示项目\n├── public/                      # 网站生成物和必要运行资源\n│   └── admin/index.html         # 移动端管理面板
 ├── scripts/
 │   ├── build.mjs                # 内容适配、几何与贴图构建
 │   ├── server.mjs               # HTTP、检索和 WebSocket
