@@ -65,7 +65,7 @@ await adaptModule('WorkDetailContent', input => {
   out = replace(out, '"Close Video"', '"Close Image"', '全屏关闭标签');
   out = replace(out, '"Open fullscreen video"', '"Open fullscreen image"', '全屏打开标签');
   out = replace(out, 'color:color})=>{_this.layers.title.setText(title)', 'color:color,thumbnailURL:thumbnailURL})=>{_this.video.src=thumbnailURL;_this.video.alt=title;_this.layers.title.setText(title)', '详情绑定当前封面');
-  return replace(out, '"Project Link"', '"GitHub"', '作品链接标签');
+  return replace(out, '"Project Link"', '"Contact WEBCRAFT"', '作品链接标签');
 });
 app = replace(app, 'assets/video/reel.mp4', 'assets/daily/hero.jpg', '全局材质媒体');
 app = replace(app, 'assets/video/reel-frame.jpg', 'assets/daily/hero.jpg', '全局首帧媒体');
@@ -110,7 +110,7 @@ app = replace(app, '${data.title} · Active Theory', '${data.title} · ${brand}'
 const info = 'Active Theory is a creative digital production studio founded in 2012.';
 const infoStart = app.indexOf(info), infoEnd = app.indexOf('"', infoStart);
 assert.ok(infoStart > 0 && infoEnd > infoStart);
-app = replace(app, app.slice(infoStart, infoEnd), `${brand}. ${slogan} A personal collection of UI, UX, motion and optical experiments. GitHub: ${github}.`, 'WebMCP 品牌介绍');
+app = replace(app, app.slice(infoStart, infoEnd), `${brand}. ${slogan} We design and build websites and digital products for businesses in Russia.`, 'WebMCP 品牌介绍');
 app = app.replaceAll('Get more information about Active Theory, the agency that created this website.', `Get more information about ${brand}, the design collection shown here.`)
   .replaceAll('Open the contact modal for Active Theory.', `Open the contact modal for ${brand}.`)
   .replaceAll('Please use the provided email to reach out.', 'Please use the provided GitHub link.');
