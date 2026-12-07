@@ -47,7 +47,7 @@ Open `/admin/` over HTTPS and enter the value of `WEBCRAFT_ADMIN_TOKEN`. The tok
 
 ## Reverse proxy
 
-Configure the proxy to forward HTTP requests to the container on port 4199 and preserve the `Upgrade` and `Connection` headers for `/ws`. Enable HTTPS and redirect plain HTTP to HTTPS. Do not expose port 4199 directly to the public internet when a reverse proxy is available.
+An example Caddy configuration is in `deploy/Caddyfile.example`. Replace `your-domain.example` with a domain whose DNS points to the host, then load the file in Caddy. Caddy handles HTTPS certificates and WebSocket proxying automatically. The Compose file binds port 4199 to localhost only; do not expose it directly to the public internet.
 
 ## Updates
 
