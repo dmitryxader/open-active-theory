@@ -50,7 +50,7 @@ for (const project of projects) {
 }
 for (const filename of ['scripts/build.mjs', 'scripts/server.mjs', 'public/assets/js/app.1780406240914.js']) execFileSync(process.execPath, ['--check', path.join(root, filename)]);
 const base = process.env.PREVIEW_URL || 'http://localhost:4199';
-assert.equal((await fetch(base + '/work/dispersion')).status, 200);
+assert.equal((await fetch(base + '/work/brand-experience')).status, 200);
 const response = await fetch(base + '/assets/geometry/daily/monogram-home.json'); assert.equal(response.status, 200);
 assert.ok((await response.json()).position.length > 1000);
 const referenceShader = await fetch(base + '/assets/shaders/compiled.vs'); assert.equal(sha(Buffer.from(await referenceShader.arrayBuffer())), report.shaders.sha256);
@@ -61,8 +61,8 @@ const post = async (action, data) => {
   assert.equal(r.status, 200); return r.json();
 };
 const { id } = await post('createThread');
-await post('createMessage', { threadId: id, content: '色散' });
-assert.equal((await post('createRun', { threadId: id })).slug, 'dispersion');
+await post('createMessage', { threadId: id, content: 'Brand Experience' });
+assert.equal((await post('createRun', { threadId: id } )).slug, 'brand-experience');
 assert.ok((await post('listMessage', { threadId: id })).text.length > 30);
 await fs.writeFile(path.join(root, '.artifacts/static-verification.json'), JSON.stringify({ passed: true, preservedModules: report.preservedModules.length, preservedUILFields: preservedFields, replacedContentFields: allowed.size, shadersIdentical: true, projectMedia: 14, services: ['deep-link', 'geometry', 'shader-readback', 'worker-range', 'local-search'] }, null, 2));
 console.log(`通过：${report.preservedModules.length} 个原版模块、${preservedFields} 项原版参数、GLSL 回读、14 项媒体、深链接、worker 资源与本地检索。`);
