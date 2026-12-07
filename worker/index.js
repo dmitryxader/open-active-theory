@@ -1,4 +1,5 @@
 const CDN = "https://cdn.jsdelivr.net/gh/dmitryxader/open-active-theory@0b1be85428c866b546289e02ec27b32c1f402309/public";
+const RAW = "https://raw.githubusercontent.com/dmitryxader/open-active-theory/0b1be85428c866b546289e02ec27b32c1f402309/public";
 const sessions = new Map();
 const rooms = new Map();
 const failures = new Map();
@@ -153,7 +154,8 @@ async function staticAsset(request,path) {
   let target=path==="/"||path==="/index.html"?"/index.html":path;
   if(target==="/admin") target="/admin/index.html";
   const headers=new Headers(); if(request.headers.has("range")) headers.set("range",request.headers.get("range"));
-  const upstream=await fetch(CDN+target,{headers,cf:{cacheTtl:3600,cacheEverything:true}});
+  let upstream=await fetch(CDN+target,{headers,cf:{cacheTtl:3600,cacheEverything:true}});
+  if([403,404,429].includes(upstream.status)||upstream.status>=500) upstream=await fetch(RAW+target,{headers,cf:{cacheTtl:3600,cacheEverything:true}});
   if(upstream.status===404&&!target.includes(".")&&!target.startsWith("/assets/")&&!target.startsWith("/remote/")) return fetch(CDN+"/index.html");
   const out=new Headers(upstream.headers); secureHeaders(out);
   out.set("cache-control",target.endsWith(".html")?"no-cache":"public, max-age=3600");
