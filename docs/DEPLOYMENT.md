@@ -27,7 +27,7 @@
 - Health: [https://webcraft-digital.workers.dev/__health](https://webcraft-digital.workers.dev/__health)
 - Контент API: [https://webcraft-digital.workers.dev/remote/cms/projects-dev.json](https://webcraft-digital.workers.dev/remote/cms/projects-dev.json)
 
-Конфигурация D1 и Workers CLI хранится в [wrangler.toml](../wrangler.toml), код среды выполнения — [worker/index.js](../worker/index.js).
+Конфигурация D1 и Workers CLI хранится в [wrangler.toml](../wrangler.toml), код среды выполнения — [worker/index.js](../worker/index.js). Схема таблиц для новой базы сохранена в [migrations/0001_init.sql](../migrations/0001_init.sql); применяйте её командой `npx wrangler d1 migrations apply webcraft-content --remote`. Текущая рабочая база уже содержит необходимые таблицы.
 
 ---
 
