@@ -112,6 +112,12 @@ This is only a deployment candidate, not an active host. Oracle sign-up generall
 
 После того как DNS начнёт указывать на VM, в Caddyfile можно указать этот поддомен вместо `your-domain.example`. Caddy сможет автоматически запросить HTTPS-сертификат, если домен корректно разрешается извне и входящие порты 80/443 доступны. Сам DuckDNS не заменяет сервер и не устраняет требования Oracle к регистрации.
 
+### Первый запуск проверок GitHub Actions в Fork
+
+GitHub по умолчанию не запускает Actions в Fork-репозиториях, пока владелец не включит workflows. Это объясняет отсутствие запусков CI; само по себе оно не доказывает ошибку в коде.
+
+На телефоне откройте репозиторий `dmitryxader/open-active-theory` в GitHub, перейдите во вкладку **Actions** и подтвердите включение workflows кнопкой **I understand my workflows, go ahead and enable them** (название может отображаться немного иначе). После включения следующий push в ветку `feat/20261207/webcraft-brand-adaptation` должен запустить workflow `.github/workflows/check.yml`. Проверяйте результат в Actions: нужны успешные шаги npm test и Docker build, а не только зелёный статус файла.
+
 ## Current limitations
 
 - The container image and deployment files are prepared in the repository; no production host or domain has been provisioned.
