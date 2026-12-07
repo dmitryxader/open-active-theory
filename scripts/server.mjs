@@ -87,25 +87,26 @@ function validLink(value, { email = false } = {}) {
   return /^https:\/\//i.test(value);
 }
 function safeAsset(value) {
-  return typeof value === 'string' && value.length <= 2048 &&
+  return typeof value === 'string' && value.length <= 2048 && !value.split('/').includes('..') &&
     (/^\/(?:assets|uploads)\/[a-zA-Z0-9_./-]+$/.test(value) || /^https:\/\//i.test(value));
 }
+function plainText(value) { return typeof value === 'string' && !/[<>]/.test(value); }
 function validateSiteContent(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Неверный формат данных');
-  if (typeof data.brand !== 'string' || !data.brand.trim() || data.brand.length > 60) throw new Error('Название бренда: от 1 до 60 символов');
-  if (typeof data.slogan !== 'string' || !data.slogan.trim() || data.slogan.length > 240) throw new Error('Описание: от 1 до 240 символов');
-  if (!Array.isArray(data.services) || data.services.length > 30 || data.services.some(x => typeof x !== 'string' || !x.trim() || x.length > 100)) throw new Error('Проверьте список услуг');
+  if (!plainText(data.brand) || !data.brand.trim() || data.brand.length > 60) throw new Error('Название бренда: от 1 до 60 символов');
+  if (!plainText(data.slogan) || !data.slogan.trim() || data.slogan.length > 240) throw new Error('Описание: от 1 до 240 символов');
+  if (!Array.isArray(data.services) || data.services.length > 30 || data.services.some(x => !plainText(x) || !x.trim() || x.length > 100)) throw new Error('Проверьте список услуг');
   const contacts = data.contacts || {};
   for (const key of ['max', 'whatsapp', 'telegram']) if (!validLink(contacts[key] || '')) throw new Error('Ссылки контактов должны начинаться с https://');
   if (!validLink(contacts.email || '', { email: true })) throw new Error('Некорректный email');
   if (!Array.isArray(data.studies) || data.studies.length < 1 || data.studies.length > 100) throw new Error('В портфолио должно быть от 1 до 100 проектов');
   const slugs = new Set();
   for (const item of data.studies) {
-    if (!item || typeof item !== 'object' || typeof item.name !== 'string' || !item.name.trim() || item.name.length > 100) throw new Error('У проекта должно быть название');
+    if (!item || typeof item !== 'object' || !plainText(item.name) || !item.name.trim() || item.name.length > 100) throw new Error('У проекта должно быть название');
     if (typeof item.slug !== 'string' || !/^[a-z0-9-]{2,80}$/.test(item.slug) || slugs.has(item.slug)) throw new Error('Slug проекта должен быть уникальным и содержать латиницу, цифры и дефис');
     slugs.add(item.slug);
-    if (typeof item.description !== 'string' || item.description.length > 1200) throw new Error('Описание проекта слишком длинное');
-    if (typeof item.tags !== 'string' || item.tags.length > 200) throw new Error('Проверьте теги проекта');
+    if (!plainText(item.description) || item.description.length > 1200) throw new Error('Описание проекта слишком длинное');
+    if (!plainText(item.tags) || item.tags.length > 200) throw new Error('Проверьте теги проекта');
     if (!/^#?[0-9a-f]{6}$/i.test(item.uiColor || '')) throw new Error('Цвет проекта должен быть в формате #RRGGBB');
     if (!item.video || !safeAsset(item.video.thumbnail) || !safeAsset(item.video.url)) throw new Error('Укажите корректные URL обложки и медиа проекта');
     if (!item.projectLogo || !safeAsset(item.projectLogo.url)) throw new Error('Укажите корректный URL логотипа проекта');
