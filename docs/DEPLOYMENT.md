@@ -39,7 +39,25 @@ The named Docker volume `webcraft-data` is mounted at `/var/lib/webcraft`. It st
 - `site-content.json` — content edited in the admin panel.
 - `uploads/` — uploaded project covers and logos.
 
-Do not remove this volume when updating the container. Back it up regularly. The generated website files are rebuilt into the image; admin content and uploads remain in the persistent volume.
+Do not remove this volume when updating the container. The generated website files are rebuilt into the image; admin content and uploads remain in the persistent volume.
+
+Create a full backup (content JSON plus uploaded images) from the directory containing `docker-compose.yml`:
+
+```bash
+docker run --rm -v webcraft-data:/data:ro -v "$PWD:/backup" alpine:3.20 \
+  tar -czf /backup/webcraft-data-backup.tar.gz -C /data .
+```
+
+Restore only after stopping the service and confirming that the target volume contains no data you need to keep:
+
+```bash
+docker compose down
+docker run --rm -v webcraft-data:/data -v "$PWD:/backup" alpine:3.20 \
+  sh -c 'tar -xzf /backup/webcraft-data-backup.tar.gz -C /data'
+docker compose up -d
+```
+
+Do not use `docker compose down -v` for routine updates: the `-v` flag removes the persistent data volume.
 
 ## Admin panel
 
