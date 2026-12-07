@@ -100,12 +100,17 @@ const originalContent = await adminRead.json();
 const testContent = structuredClone(originalContent);
 testContent.brand += ' ТЕСТ';
 testContent.slogan += ' ТЕСТ';
+testContent.contacts.max = 'https://max.ru/webcraft_test';
+testContent.contacts.whatsapp = 'https://wa.me/79990000000';
 testContent.contacts.telegram = 'https://t.me/webcraft_test';
+testContent.contacts.email = 'test@example.com';
 try {
   const saved = await fetch(base + '/api/admin/content', { method: 'PUT', headers: adminHeaders, body: JSON.stringify(testContent) });
   assert.equal(saved.status, 200);
   assert.equal((await fetch(base + '/remote/cms/projects-dev.json').then(r => r.json())).length, originalContent.studies.length);
-  assert.ok(JSON.stringify(await fetch(base + '/remote/cms/contact-dev.json').then(r => r.json())).includes('https://t.me/webcraft_test'));
+  const liveContacts = await fetch(base + '/remote/cms/contact-dev.json').then(r => r.json());
+  const liveContactJSON = JSON.stringify(liveContacts);
+  for (const link of ['https://max.ru/webcraft_test', 'https://wa.me/79990000000', 'https://t.me/webcraft_test', 'mailto:test@example.com']) assert.ok(liveContactJSON.includes(link));
   assert.ok((await fetch(base + '/').then(r => r.text())).includes('WEBCRAFT ТЕСТ'));
   const liveUIL = await fetch(base + '/assets/data/uil.1780406240914.json').then(r => r.json());
   assert.ok(liveUIL.INPUT_Element_3_About_text3d_text.includes('WEBCRAFT TEST'));
@@ -113,7 +118,7 @@ try {
   assert.ok(liveUIL.INPUT_Element_20_CleanRoom_text3d_text.includes('RAZRABOTKA'));
   assert.ok((await fetch(base + '/assets/daily/wordmark.svg').then(r => r.text())).includes('WEBCRAFT TEST'));
   const liveScript = await fetch(base + '/assets/js/app.1780406240914.js').then(r => r.text());
-  assert.ok(liveScript.includes('https://t.me/webcraft_test'));
+  for (const link of ['https://max.ru/webcraft_test', 'https://wa.me/79990000000', 'https://t.me/webcraft_test', 'mailto:test@example.com']) assert.ok(liveScript.includes(link));
   assert.ok(liveScript.includes('Сайты любой сложности. Дизайн, разработка и цифровые решения. ТЕСТ'));
 } finally {
   const restored = await fetch(base + '/api/admin/content', { method: 'PUT', headers: adminHeaders, body: JSON.stringify(originalContent) });
