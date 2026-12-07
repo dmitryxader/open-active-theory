@@ -78,7 +78,7 @@ function rateAllowed(req) {
 }
 async function admin(request,env,url) {
   if(!env.WEBCRAFT_ADMIN_TOKEN||env.WEBCRAFT_ADMIN_TOKEN.length<24) return response({error:"Админ API не настроен"},503);
-  if(!allowed(request,env)) return response({error:rateAllowed(request)?"Неверный токен доступа":"Слишком много попыток. Повторите через минуту."},rateAllowed(request)?401:429);
+  if(!allowed(request,env)) { const permitted=rateAllowed(request); return response({error:permitted?"Неверный токен доступа":"Слишком много попыток. Повторите через минуту."},permitted?401:429); }
   failures.delete(request.headers.get("CF-Connecting-IP")||"unknown");
   if(url.pathname==="/api/admin/content"&&request.method==="GET") return response(await getContent(env));
   if(url.pathname==="/api/admin/content"&&request.method==="PUT") {
