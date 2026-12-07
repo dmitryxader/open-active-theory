@@ -120,6 +120,8 @@ const invalidContent = structuredClone(originalContent);
 invalidContent.brand = '<script>alert(1)</script>';
 const invalidSave = await fetch(base + '/api/admin/content', { method: 'PUT', headers: adminHeaders, body: JSON.stringify(invalidContent) });
 assert.equal(invalidSave.status, 400);
+const malformedSave = await fetch(base + '/api/admin/content', { method: 'PUT', headers: adminHeaders, body: '{' });
+assert.equal(malformedSave.status, 400);
 assert.deepEqual(await fetch(base + '/api/admin/content', { headers: adminHeaders }).then(r => r.json()), originalContent);
 
 // Same-origin WebSocket connections remain available; cross-origin browser handshakes are rejected.
