@@ -117,6 +117,9 @@ app = app.replaceAll('Get more information about Active Theory, the agency that 
 for (const channel of ['max', 'whatsapp', 'telegram', 'email']) {
   assert.ok(app.includes(JSON.stringify('https://webcraft.invalid/' + channel)), 'Контактный канал не подготовлен к настройке из админ-панели: ' + channel);
 }
+for (const legacy of ['Daily Design', 'DAILY DESIGN', 'https://github.com/Snychng']) {
+  assert.ok(!app.includes(legacy), `Остался старый бренд или профиль: ${legacy}`);
+}
 await write('assets/js/app.1780406240914.js', app);
 
 let html = await fs.readFile(path.join(reference, 'index.html'), 'utf8');
