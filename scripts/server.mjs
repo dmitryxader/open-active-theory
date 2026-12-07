@@ -18,7 +18,7 @@ const mime = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
   '.gif': 'image/gif', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm',
   '.mp3': 'audio/mpeg', '.woff': 'font/woff', '.woff2': 'font/woff2', '.otf': 'font/otf',
-  '.wasm': 'application/wasm', '.ktx2': 'image/ktx2', '.vs': 'text/plain', '.bin': 'application/octet-stream'
+  '.wasm': 'application/wasm', '.ktx2': 'image/ktx2', '.txt': 'text/plain; charset=utf-8', '.vs': 'text/plain', '.bin': 'application/octet-stream'
 };
 function json(res, data, status = 200) {
   res.writeHead(status, { 'Content-Type': mime['.json'], 'Cache-Control': 'no-store' });
@@ -178,6 +178,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL('http://localhost' + req.url).pathname).replace(/^\/+/, '/');
     if (pathname === '/__health') return json(res, { ok: true, missing: [...missing.entries()].map(([path, count]) => ({ path, count })) });
+    if (pathname === '/admin' || pathname.startsWith('/admin/')) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     if (pathname.startsWith('/api/admin/')) return await adminApi(req, res, pathname);
     if (pathname === '/remote/cms/projects-dev.json' || pathname === '/remote/cms/projects-latest.json') return json(res, (await readSiteContent()).studies);
     if (pathname === '/remote/cms/metadata-dev.json' || pathname === '/remote/cms/metadata-latest.json') {
