@@ -22,7 +22,7 @@ WEBCRAFT currently runs as a Node.js HTTP/WebSocket service. Do not deploy it as
    - `WEBCRAFT_ADMIN_TOKEN` — случайная строка не короче 32 символов.
    - `CLOUDFLARE_API_TOKEN` — созданный ограниченный API-токен Cloudflare.
 5. Запустите деплой. После успешного запуска откройте URL `*.onrender.com` и проверьте `/__health`. В ответе должны быть `content: cloudflare-d1` и `uploads: cloudflare-kv`.
-5. Админ-панель доступна по адресу `/admin/`.
+6. Админ-панель доступна по адресу `/admin/`.
 
 Не добавляйте Cloudflare API token в GitHub, исходники, `.env.example` или публичные комментарии. Он должен храниться только в секретах Render.
 
