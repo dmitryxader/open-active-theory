@@ -212,6 +212,20 @@ async function dynamicApp(request, env, ctx, content, updatedAt) {
   let script = await asset.text();
   const c = content.contacts || {};
   const summary = [["MAX",c.max],["WHATSAPP",c.whatsapp],["TELEGRAM",c.telegram],["EMAIL",c.email]].filter(([,v]) => v).map(([label]) => label).join(" · ") || "CONTACTS COMING SOON";
+  const defaultAbout = DEFAULT_BRAND + ". " + DEFAULT_SLOGAN + " We design and build websites and digital products for businesses in Russia.";
+  const currentAbout = content.brand + ". " + content.slogan + " We design and build websites and digital products for businesses in Russia.";
+  const replacements = new Map([
+    [JSON.stringify("CONTACTS COMING SOON"), JSON.stringify(summary)],
+    [JSON.stringify("MAX · WHATSAPP · TELEGRAM — CONTACTS COMING SOON"), JSON.stringify(summary)],
+    [defaultAbout, currentAbout],
+    [JSON.stringify("https://webcraft.invalid/max"), JSON.stringify(c.max || "#contact")],
+    [JSON.stringify("https://webcraft.invalid/whatsapp"), JSON.stringify(c.whatsapp || "#contact")],
+    [JSON.stringify("https://webcraft.invalid/telegram"), JSON.stringify(c.telegram || "#contact")],
+    [JSON.stringify("https://webcraft.invalid/email"), JSON.stringify(c.email ? "mailto:" + c.email : "#contact")]
+  ]);
+  const escaped = Array.from(replacements.keys()).map(value => value.replace(/[|\\{}()[\]^$+*?.]/g, "\\  let script = await asset.text();
+  const c = content.contacts || {};
+  const summary = [["MAX",c.max],["WHATSAPP",c.whatsapp],["TELEGRAM",c.telegram],["EMAIL",c.email]].filter(([,v]) => v).map(([label]) => label).join(" · ") || "CONTACTS COMING SOON";
   script = script.replaceAll(JSON.stringify("CONTACTS COMING SOON"), JSON.stringify(summary))
     .replaceAll(JSON.stringify("MAX · WHATSAPP · TELEGRAM — CONTACTS COMING SOON"), JSON.stringify(summary));
   const defaultAbout = DEFAULT_BRAND + ". " + DEFAULT_SLOGAN + " We design and build websites and digital products for businesses in Russia.";
@@ -223,7 +237,8 @@ async function dynamicApp(request, env, ctx, content, updatedAt) {
     "https://webcraft.invalid/telegram": c.telegram || "#contact",
     "https://webcraft.invalid/email": c.email ? "mailto:" + c.email : "#contact"
   };
-  for (const [from,to] of Object.entries(replacements)) script = script.replaceAll(JSON.stringify(from), JSON.stringify(to));
+  for (const [from,to] of Object.entries(replacements)) script = script.replaceAll(JSON.stringify(from), JSON.stringify(to));"));
+  script = script.replace(new RegExp(escaped.join("|"), "g"), match => replacements.get(match));
   const result = contentResponse(script, "text/javascript; charset=utf-8", "public, max-age=300");
   ctx.waitUntil(caches.default.put(cacheKey, result.clone()));
   return result;
