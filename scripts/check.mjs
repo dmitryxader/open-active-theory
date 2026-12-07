@@ -14,7 +14,7 @@ const report = JSON.parse(await fs.readFile(path.join(root, '.artifacts/adaptati
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const app = await fs.readFile(path.join(publicDir, 'assets/js/app.1780406240914.js'), 'utf8');
 assert.equal(sha(app), report.runtimeSHA256);
-for (const legacy of ['Daily Design', 'DAILY DESIGN', 'https://github.com/Snychng', 'Active Theory']) assert.ok(!app.includes(legacy), `Старый бренд остался в runtime: ${legacy}`);
+for (const legacy of ['Daily Design', 'DAILY DESIGN', 'https://github.com/Snychng', 'Active Theory', 'activetheory.net', 'hello@activetheory.net', 'jobs.lever.co/activetheory', 'instagram.com/activetheory']) assert.ok(!app.includes(legacy), `Старый бренд или контакт остался в runtime: ${legacy}`);
 const generatedHtml = await fs.readFile(path.join(publicDir, 'index.html'), 'utf8');
 assert.ok(generatedHtml.includes('<html lang="ru">'));
 assert.ok(generatedHtml.includes('WEBCRAFT'));
