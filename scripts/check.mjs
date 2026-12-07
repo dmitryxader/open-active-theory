@@ -74,6 +74,8 @@ const post = async (action, data) => {
 };
 const { id } = await post('createThread');
 await post('createMessage', { threadId: id, content: 'Brand Experience' });
+const oversizedQuery = await fetch(base + '/api/assistant/createMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ threadId: id, content: 'x'.repeat(501) }) });
+assert.equal(oversizedQuery.status, 400);
 assert.equal((await post('createRun', { threadId: id } )).slug, 'brand-experience');
 assert.ok((await post('listMessage', { threadId: id })).text.length > 30);
 
