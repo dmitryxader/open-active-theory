@@ -24,9 +24,9 @@ function json(res, data, status = 200) {
   res.writeHead(status, { 'Content-Type': mime['.json'], 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(data));
 }
-async function readBody(req) {
+async function readBody(req, maxBytes = 65536) {
   let body = '';
-  for await (const chunk of req) { body += chunk; if (body.length > 65536) throw new Error('请求过大'); }
+  for await (const chunk of req) { body += chunk; if (Buffer.byteLength(body) > maxBytes) throw new Error('请求过大'); }
   return body ? JSON.parse(body) : {};
 }
 async function assistant(req, res, action) {
@@ -66,10 +66,104 @@ async function assistant(req, res, action) {
   return json(res, { error: 'Unsupported operation' }, 404);
 }
 
+
+const contentFile = path.join(root, 'data/site-content.json');
+async function readSiteContent() {
+  return JSON.parse(await fsp.readFile(contentFile, 'utf8'));
+}
+function validLink(value, { email = false } = {}) {
+  if (typeof value !== 'string' || value.length > 2048) return false;
+  if (!value) return true;
+  if (email) return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
+  return /^https:\\/\\//i.test(value);
+}
+function safeAsset(value) {
+  return typeof value === 'string' && value.length <= 2048 &&
+    (/^\\/(?:assets|uploads)\\/[a-zA-Z0-9_./-]+$/.test(value) || /^https:\\/\\//i.test(value));
+}
+function validateSiteContent(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Неверный формат данных');
+  if (typeof data.brand !== 'string' || !data.brand.trim() || data.brand.length > 60) throw new Error('Название бренда: от 1 до 60 символов');
+  if (typeof data.slogan !== 'string' || !data.slogan.trim() || data.slogan.length > 240) throw new Error('Описание: от 1 до 240 символов');
+  if (!Array.isArray(data.services) || data.services.length > 30 || data.services.some(x => typeof x !== 'string' || !x.trim() || x.length > 100)) throw new Error('Проверьте список услуг');
+  const contacts = data.contacts || {};
+  for (const key of ['max', 'whatsapp', 'telegram']) if (!validLink(contacts[key] || '')) throw new Error('Ссылки контактов должны начинаться с https://');
+  if (!validLink(contacts.email || '', { email: true })) throw new Error('Некорректный email');
+  if (!Array.isArray(data.studies) || data.studies.length < 1 || data.studies.length > 100) throw new Error('В портфолио должно быть от 1 до 100 проектов');
+  const slugs = new Set();
+  for (const item of data.studies) {
+    if (!item || typeof item !== 'object' || typeof item.name !== 'string' || !item.name.trim() || item.name.length > 100) throw new Error('У проекта должно быть название');
+    if (typeof item.slug !== 'string' || !/^[a-z0-9-]{2,80}$/.test(item.slug) || slugs.has(item.slug)) throw new Error('Slug проекта должен быть уникальным и содержать латиницу, цифры и дефис');
+    slugs.add(item.slug);
+    if (typeof item.description !== 'string' || item.description.length > 1200) throw new Error('Описание проекта слишком длинное');
+    if (typeof item.tags !== 'string' || item.tags.length > 200) throw new Error('Проверьте теги проекта');
+    if (!/^#[0-9a-f]{6}$/i.test(item.uiColor || '')) throw new Error('Цвет проекта должен быть в формате #RRGGBB');
+    if (!item.video || !safeAsset(item.video.thumbnail) || !safeAsset(item.video.url)) throw new Error('Укажите корректные URL обложки и медиа проекта');
+    if (!item.projectLogo || !safeAsset(item.projectLogo.url)) throw new Error('Укажите корректный URL логотипа проекта');
+    if (item.projectURL !== '#contact' && !validLink(item.projectURL || '')) throw new Error('Ссылка проекта должна быть https:// или #contact');
+  }
+  return {
+    brand: data.brand.trim(), slogan: data.slogan.trim(),
+    contacts: { max: contacts.max || '', whatsapp: contacts.whatsapp || '', telegram: contacts.telegram || '', email: contacts.email || '' },
+    services: data.services.map(x => x.trim()).filter(Boolean),
+    studies: data.studies.map((item, index) => ({ ...item, priority: index + 1, clientName: item.clientName || data.brand + ' / Концепт' }))
+  };
+}
+function authorized(req) {
+  const expected = process.env.WEBCRAFT_ADMIN_TOKEN || '';
+  const supplied = (req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  if (expected.length < 24 || !supplied) return false;
+  const a = Buffer.from(expected), b = Buffer.from(supplied);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+async function adminApi(req, res, pathname) {
+  if (!process.env.WEBCRAFT_ADMIN_TOKEN || process.env.WEBCRAFT_ADMIN_TOKEN.length < 24) {
+    return json(res, { error: 'Админ API не настроен: задайте WEBCRAFT_ADMIN_TOKEN длиной не менее 24 символов' }, 503);
+  }
+  if (!authorized(req)) return json(res, { error: 'Неверный токен доступа' }, 401);
+  if (pathname === '/api/admin/content' && req.method === 'GET') return json(res, await readSiteContent());
+  if (pathname === '/api/admin/content' && req.method === 'PUT') {
+    const data = validateSiteContent(await readBody(req, 512 * 1024));
+    await fsp.mkdir(path.dirname(contentFile), { recursive: true });
+    const temp = contentFile + '.tmp';
+    await fsp.writeFile(temp, JSON.stringify(data, null, 2) + '\\n', { mode: 0o600 });
+    await fsp.rename(temp, contentFile);
+    return json(res, { ok: true, savedAt: new Date().toISOString() });
+  }
+  if (pathname === '/api/admin/upload' && req.method === 'POST') {
+    const body = await readBody(req, 12 * 1024 * 1024);
+    if (typeof body.data !== 'string' || body.data.length > 11 * 1024 * 1024 || !/^[A-Za-z0-9+/]+={0,2}$/.test(body.data)) return json(res, { error: 'Некорректный файл' }, 400);
+    const bytes = Buffer.from(body.data, 'base64');
+    if (!bytes.length || bytes.length > 8 * 1024 * 1024) return json(res, { error: 'Максимальный размер изображения — 8 МБ' }, 413);
+    let ext, mimeType;
+    if (bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) { ext = 'png'; mimeType = 'image/png'; }
+    else if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) { ext = 'jpg'; mimeType = 'image/jpeg'; }
+    else if (bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP') { ext = 'webp'; mimeType = 'image/webp'; }
+    else return json(res, { error: 'Поддерживаются только PNG, JPEG и WebP' }, 415);
+    const directory = path.join(publicDir, 'uploads');
+    await fsp.mkdir(directory, { recursive: true });
+    const filename = crypto.randomUUID() + '.' + ext;
+    await fsp.writeFile(path.join(directory, filename), bytes, { flag: 'wx' });
+    return json(res, { url: '/uploads/' + filename, mime: mimeType });
+  }
+  return json(res, { error: 'Метод не поддерживается' }, 405);
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL('http://localhost' + req.url).pathname).replace(/^\/+/, '/');
     if (pathname === '/__health') return json(res, { ok: true, missing: [...missing.entries()].map(([path, count]) => ({ path, count })) });
+    if (pathname.startsWith('/api/admin/')) return await adminApi(req, res, pathname);
+    if (pathname === '/remote/cms/projects-dev.json' || pathname === '/remote/cms/projects-latest.json') return json(res, (await readSiteContent()).studies);
+    if (pathname === '/remote/cms/metadata-dev.json' || pathname === '/remote/cms/metadata-latest.json') {
+      const content = await readSiteContent(); const social = { url: '/assets/daily/hero.jpg' };
+      return json(res, { title: content.brand, description: content.slogan, ogImage: social, twitterImage: social });
+    }
+    if (pathname === '/remote/cms/contact-dev.json' || pathname === '/remote/cms/contact-latest.json') {
+      const c = (await readSiteContent()).contacts;
+      const links = [['MAX', c.max], ['WhatsApp', c.whatsapp], ['Telegram', c.telegram], ['Email', c.email ? 'mailto:' + c.email : '']].filter(([, url]) => url);
+      return json(res, { links: links.length ? links.map(([title, url]) => ({ title, url })) : [{ title: 'WEBCRAFT', url: '#contact' }] });
+    }
     if (pathname.startsWith('/api/assistant/') && req.method === 'POST') return await assistant(req, res, pathname.split('/').at(-1));
     let file = path.resolve(publicDir, '.' + pathname);
     if (!file.startsWith(publicDir + path.sep) && file !== publicDir) return json(res, { error: 'Forbidden' }, 403);
