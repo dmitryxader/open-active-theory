@@ -74,12 +74,12 @@ async function readSiteContent() {
 function validLink(value, { email = false } = {}) {
   if (typeof value !== 'string' || value.length > 2048) return false;
   if (!value) return true;
-  if (email) return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
-  return /^https:\\/\\//i.test(value);
+  if (email) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  return /^https:\/\//i.test(value);
 }
 function safeAsset(value) {
   return typeof value === 'string' && value.length <= 2048 &&
-    (/^\\/(?:assets|uploads)\\/[a-zA-Z0-9_./-]+$/.test(value) || /^https:\\/\\//i.test(value));
+    (/^\/(?:assets|uploads)\/[a-zA-Z0-9_./-]+$/.test(value) || /^https:\/\//i.test(value));
 }
 function validateSiteContent(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Неверный формат данных');
@@ -111,7 +111,7 @@ function validateSiteContent(data) {
 }
 function authorized(req) {
   const expected = process.env.WEBCRAFT_ADMIN_TOKEN || '';
-  const supplied = (req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  const supplied = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (expected.length < 24 || !supplied) return false;
   const a = Buffer.from(expected), b = Buffer.from(supplied);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
@@ -126,7 +126,7 @@ async function adminApi(req, res, pathname) {
     const data = validateSiteContent(await readBody(req, 512 * 1024));
     await fsp.mkdir(path.dirname(contentFile), { recursive: true });
     const temp = contentFile + '.tmp';
-    await fsp.writeFile(temp, JSON.stringify(data, null, 2) + '\\n', { mode: 0o600 });
+    await fsp.writeFile(temp, JSON.stringify(data, null, 2) + '\n', { mode: 0o600 });
     await fsp.rename(temp, contentFile);
     return json(res, { ok: true, savedAt: new Date().toISOString() });
   }
