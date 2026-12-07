@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1>Open Active Theory</h1>
+<h1>WEBCRAFT</h1>
 
 <p><strong>WEBCRAFT · WebGL 互动叙事与光学设计实验</strong></p>
 <p>Сайты любой сложности. Дизайн, разработка и цифровые решения.</p>
@@ -21,7 +21,7 @@
 
 </div>
 
-![WEBCRAFT 品牌场景：折射 D 模型与滚动转场](docs/images/brand-scene.png)
+![WEBCRAFT 品牌场景：折射品牌模型与滚动转场](docs/images/brand-scene.png)
 
 WEBCRAFT 是面向俄罗斯市场的网站开发工作室品牌。该仓库以公开的 Hydra/WebGL 实验项目为技术基础，逐步适配为 WEBCRAFT 展示网站。项目基于 [Active Theory](https://activetheory.net/) 的公开 Hydra/WebGL 发布版，将品牌、模型、作品和媒体替换为自有 UI/UX 设计研究，同时保留原场景、镜头、粒子、流体、玻璃折射及交互机制。
 
