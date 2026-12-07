@@ -14,7 +14,7 @@ async function run(file, env = {}) {
   });
 }
 await run('scripts/build.mjs');
-const server = spawn(process.execPath, ['scripts/server.mjs'], { cwd: root, env: { ...process.env, PORT: '0' }, stdio: ['ignore', 'pipe', 'inherit'] });
+const server = spawn(process.execPath, ['scripts/server.mjs'], { cwd: root, env: { ...process.env, PORT: '0', WEBCRAFT_ADMIN_TOKEN: 'test-webcraft-admin-token-0123456789-abcdef' }, stdio: ['ignore', 'pipe', 'inherit'] });
 try {
   const url = await new Promise((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error('服务器启动超时')), 15000);
@@ -27,7 +27,7 @@ try {
     server.once('error', error => { clearTimeout(timeout); reject(error); });
     server.once('exit', code => { clearTimeout(timeout); reject(new Error(`服务器提前退出：${code}`)); });
   });
-  const env = { PREVIEW_URL: url };
+  const env = { PREVIEW_URL: url, WEBCRAFT_ADMIN_TOKEN: 'test-webcraft-admin-token-0123456789-abcdef' };
   await run('scripts/check.mjs', env);
   await run('scripts/verify.mjs', env);
   await run('scripts/verify-media.mjs', env);
