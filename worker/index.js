@@ -168,18 +168,32 @@ async function dynamic(request,env,url) {
   }
   return null;
 }
+async function fetchStaticOrigin(base,target,headers) {
+  try {
+    return await fetch(base+target,{headers,cf:{cacheTtl:3600,cacheEverything:true},signal:AbortSignal.timeout(10000)});
+  } catch {
+    return null;
+  }
+}
+async function fetchStaticFile(target,headers) {
+  let upstream=await fetchStaticOrigin(CDN,target,headers);
+  if(!upstream||[403,404,429].includes(upstream.status)||upstream.status>=500) {
+    const fallback=await fetchStaticOrigin(RAW,target,headers);
+    if(fallback) upstream=fallback;
+  }
+  return upstream;
+}
 async function staticAsset(request,path) {
   const safe=path.split("/").filter(Boolean);
   if(safe.includes("..")||safe.some(x=>x.startsWith("."))) return new Response("Forbidden",{status:403});
   let target=path==="/"||path==="/index.html"?"/index.html":path;
   if(target==="/admin"||target==="/admin/") target="/admin/index.html";
   const headers=new Headers(); if(request.headers.has("range")) headers.set("range",request.headers.get("range"));
-  let upstream=await fetch(CDN+target,{headers,cf:{cacheTtl:3600,cacheEverything:true}});
-  if([403,404,429].includes(upstream.status)||upstream.status>=500) upstream=await fetch(RAW+target,{headers,cf:{cacheTtl:3600,cacheEverything:true}});
-  if(upstream.status===404&&!target.includes(".")&&!target.startsWith("/assets/")&&!target.startsWith("/remote/")) {
-    upstream=await fetch(CDN+"/index.html",{cf:{cacheTtl:3600,cacheEverything:true}});
-    if([403,404,429].includes(upstream.status)||upstream.status>=500) upstream=await fetch(RAW+"/index.html",{cf:{cacheTtl:3600,cacheEverything:true}});
+  let upstream=await fetchStaticFile(target,headers);
+  if(upstream?.status===404&&!target.includes(".")&&!target.startsWith("/assets/")&&!target.startsWith("/remote/")) {
+    upstream=await fetchStaticFile("/index.html",new Headers());
   }
+  if(!upstream) return new Response("Не удалось получить статический файл с CDN или GitHub. Повторите запрос позже.",{status:502,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
   const out=new Headers(upstream.headers); secureHeaders(out);
   out.set("cache-control",target.endsWith(".html")?"no-cache":"public, max-age=3600");
   if(target.startsWith("/admin")) out.set("X-Robots-Tag","noindex, nofollow");
