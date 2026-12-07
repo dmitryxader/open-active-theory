@@ -137,8 +137,33 @@ async function inspect(mobile) {
     throw error;
   } finally { await context.close(); await fs.writeFile(path.join(output, 'runtime-verification.json'), JSON.stringify(report, null, 2)); }
 }
+async function inspectAdmin() {
+  const token = process.env.WEBCRAFT_ADMIN_TOKEN;
+  assert.ok(token && token.length >= 24, 'admin browser test token is required');
+  const context = await browser.newContext({ ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await page.goto(base + '/admin/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#token').fill(token);
+    await page.locator('#loginBtn').click();
+    await page.waitForFunction(() => !document.querySelector('#editor').hidden);
+    assert.equal(await page.locator('#projects .project').count(), 14);
+    const dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+    assert.ok(dimensions.document <= dimensions.viewport + 1, JSON.stringify(dimensions));
+    await page.locator('#addProjectBtn').click();
+    assert.equal(await page.locator('#projects .project').count(), 15);
+    await page.locator('#projects .deleteProject').last().click();
+    assert.equal(await page.locator('#projects .project').count(), 14);
+    assert.equal(errors.length, 0, JSON.stringify(errors));
+    report.admin = { passed: true, viewport: dimensions, projects: 14, addDelete: true };
+  } finally { await context.close(); }
+}
+
 try {
   for (const mobile of [false, true]) await inspect(mobile);
-  report.passed = true; console.log('通过：独立网站桌面与手机的六场景、过渡、拖拽、详情、联系、筛选与静态媒体。');
+  await inspectAdmin();
+  report.passed = true; console.log('通过: desktop/mobile scenes and interactions, plus mobile admin editing.');
 } catch (error) { report.failure = error.message; throw error; }
 finally { await browser.close(); await fs.writeFile(path.join(output, 'runtime-verification.json'), JSON.stringify(report, null, 2)); }
