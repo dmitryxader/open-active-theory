@@ -67,9 +67,18 @@ async function assistant(req, res, action) {
 }
 
 
-const contentFile = path.join(root, 'data/site-content.json');
+const storageDir = path.resolve(process.env.WEBCRAFT_STORAGE_DIR || path.join(root, 'data'));
+const contentFile = path.join(storageDir, 'site-content.json');
+const uploadDir = path.join(storageDir, 'uploads');
 async function readSiteContent() {
-  return JSON.parse(await fsp.readFile(contentFile, 'utf8'));
+  try { return JSON.parse(await fsp.readFile(contentFile, 'utf8')); }
+  catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    await fsp.mkdir(storageDir, { recursive: true });
+    const fallback = path.join(root, 'data/site-content.json');
+    await fsp.copyFile(fallback, contentFile);
+    return JSON.parse(await fsp.readFile(contentFile, 'utf8'));
+  }
 }
 function validLink(value, { email = false } = {}) {
   if (typeof value !== 'string' || value.length > 2048) return false;
@@ -140,7 +149,7 @@ async function adminApi(req, res, pathname) {
     else if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) { ext = 'jpg'; mimeType = 'image/jpeg'; }
     else if (bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP') { ext = 'webp'; mimeType = 'image/webp'; }
     else return json(res, { error: 'Поддерживаются только PNG, JPEG и WebP' }, 415);
-    const directory = path.join(publicDir, 'uploads');
+    const directory = uploadDir;
     await fsp.mkdir(directory, { recursive: true });
     const filename = crypto.randomUUID() + '.' + ext;
     await fsp.writeFile(path.join(directory, filename), bytes, { flag: 'wx' });
@@ -196,8 +205,11 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': mime['.js'], 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(script) }); return res.end(script);
     }
     if (pathname.startsWith('/api/assistant/') && req.method === 'POST') return await assistant(req, res, pathname.split('/').at(-1));
-    let file = path.resolve(publicDir, '.' + pathname);
-    if (!file.startsWith(publicDir + path.sep) && file !== publicDir) return json(res, { error: 'Forbidden' }, 403);
+    const isUpload = pathname.startsWith('/uploads/');
+    const uploadName = pathname.slice('/uploads/'.length);
+    if (isUpload && (!uploadName || path.basename(uploadName) !== uploadName)) return json(res, { error: 'Forbidden' }, 403);
+    let file = isUpload ? path.join(uploadDir, uploadName) : path.resolve(publicDir, '.' + pathname);
+    if (!isUpload && !file.startsWith(publicDir + path.sep) && file !== publicDir) return json(res, { error: 'Forbidden' }, 403);
     let stat;
     try { stat = await fsp.stat(file); } catch {}
     if (stat?.isDirectory()) { file = path.join(file, 'index.html'); try { stat = await fsp.stat(file); } catch { stat = null; } }
