@@ -35,9 +35,9 @@
 
 Ниже оставлена альтернативная схема для запуска исходного Node.js HTTP/WebSocket-сервера. Она не используется текущим публичным Worker-деплоем. Render Free засыпает после 15 минут простоя и имеет ограничения по ресурсам и исходящему трафику. Подробные инструкции приведены для случая, если понадобится именно Node.js-версия.
 
-WEBCRAFT currently runs as a Node.js HTTP/WebSocket service. Do not deploy it as a static-only website: the admin API, dynamic CMS routes, uploads, local search and room synchronization require the server.
+The Node.js/Docker deployment remains an optional alternative. The current public deployment uses Cloudflare Workers + D1; a static-only host without a Worker would not provide the admin API, dynamic CMS routes, uploads or room synchronization.
 
-## Бесплатное размещение: Render Free + Cloudflare D1/KV
+## Render Free — альтернативный вариант (не используется текущим деплоем)
 
 Для запуска без платного тарифа подготовлен `render.yaml`. Он разворачивает существующий Node.js/Docker-сервер на Render Free, а постоянные данные хранит отдельно в уже созданных Cloudflare D1 и Workers KV. R2, Containers и Workers Paid не используются.
 
@@ -192,8 +192,8 @@ GitHub по умолчанию не запускает Actions в Fork-репо�
 
 ## Current limitations
 
-- The container image and deployment files are prepared in the repository; no production host or domain has been provisioned.
-- A public deployment still requires a host with persistent storage and HTTPS.
-- The admin token must be generated and stored by the deployment owner.
-- GitHub Actions currently has no reported run or status for the latest branch commit, so CI has not verified this revision.
-- Browser-based production acceptance and a backup/restore drill remain required before treating the service as production-ready.
+- The Cloudflare Worker `webcraft` is deployed and its D1 binding is configured. Public workers.dev address: `https://webcraft-digital.workers.dev`; no custom domain was purchased.
+- The admin token has been generated and stored in the D1 `admin_config` table; the token is not committed to the repository.
+- The Node.js/Docker alternative is prepared but is not deployed to Render or a VM.
+- GitHub Actions has no reported run for the latest branch revision, so CI has not verified the full repository build and browser tests.
+- External browser acceptance, mobile/WebGL checks and a D1 backup/restore drill remain required before treating the service as production-ready.
