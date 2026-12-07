@@ -48,7 +48,7 @@ assert.throws(() => verifyMotionFields(invalidUIL));
 const preservedFields = verifyMotionFields(brandedUIL);
 assert.equal(sha(await fs.readFile(path.join(publicDir, 'assets/shaders/compiled.vs'))), report.shaders.sha256);
 const projects = JSON.parse(await fs.readFile(path.join(publicDir, 'remote/cms/projects-dev.json')));
-assert.equal(projects.length, 14); assert.equal(new Set(projects.map(p => p.slug)).size, 14);
+assert.equal(projects.length, 14); assert.equal(new Set(projects.map(p => p.slug)).size, 14); assert.equal(new Set(projects.map(p => p.clientName)).size, 14, 'концепты должны иметь разные названия'); for (const project of projects) assert.match(project.clientName, /концепт/i, 'демонстрационные проекты должны быть явно обозначены как концепты');
 assert.equal(new Set(projects.map(p => p.video.url)).size, 14, '当前卡片媒体标识必须独立');
 for (const project of projects) {
   assert.equal(project.projectURL, '#contact');
