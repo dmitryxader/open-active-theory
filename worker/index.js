@@ -61,8 +61,7 @@ function validateContent(data) {
   });
   return {brand:data.brand.trim(),slogan:data.slogan.trim(),contacts:{max:c.max||"",whatsapp:c.whatsapp||"",telegram:c.telegram||"",email:c.email||""},services:data.services.map(x=>x.trim()).filter(Boolean),studies};
 }
-function allowed(req,env) {
-  const expected=env.WEBCRAFT_ADMIN_TOKEN||"";
+function allowed(req,expected) {
   const supplied=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
   if(expected.length<24||supplied.length!==expected.length) return false;
   let diff=0; for(let i=0;i<expected.length;i++) diff|=expected.charCodeAt(i)^supplied.charCodeAt(i);
@@ -77,8 +76,10 @@ function rateAllowed(req) {
   item.count++; return true;
 }
 async function admin(request,env,url) {
-  if(!env.WEBCRAFT_ADMIN_TOKEN||env.WEBCRAFT_ADMIN_TOKEN.length<24) return response({error:"Админ API не настроен"},503);
-  if(!allowed(request,env)) { const permitted=rateAllowed(request); return response({error:permitted?"Неверный токен доступа":"Слишком много попыток. Повторите через минуту."},permitted?401:429); }
+  const config=await env.DB.prepare("SELECT token FROM admin_config WHERE id=1").first();
+  const expected=config?.token||"";
+  if(expected.length<24) return response({error:"Админ API не настроен"},503);
+  if(!allowed(request,expected)) { const permitted=rateAllowed(request); return response({error:permitted?"Неверный токен доступа":"Слишком много попыток. Повторите через минуту."},permitted?401:429); }
   failures.delete(request.headers.get("CF-Connecting-IP")||"unknown");
   if(url.pathname==="/api/admin/content"&&request.method==="GET") return response(await getContent(env));
   if(url.pathname==="/api/admin/content"&&request.method==="PUT") {
