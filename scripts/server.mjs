@@ -88,7 +88,47 @@ async function assistant(req, res, action) {
 const storageDir = path.resolve(process.env.WEBCRAFT_STORAGE_DIR || path.join(root, 'data'));
 const contentFile = path.join(storageDir, 'site-content.json');
 const uploadDir = path.join(storageDir, 'uploads');
+const cloudflareAccount = process.env.CLOUDFLARE_ACCOUNT_ID || '';
+const cloudflareToken = process.env.CLOUDFLARE_API_TOKEN || '';
+const cloudflareDatabase = process.env.CLOUDFLARE_D1_DATABASE_ID || '';
+const cloudflareKV = process.env.CLOUDFLARE_KV_NAMESPACE_ID || '';
+const hasRemoteContent = !!(cloudflareAccount && cloudflareToken && cloudflareDatabase);
+const hasRemoteUploads = !!(cloudflareAccount && cloudflareToken && cloudflareKV);
+const cloudflareApi = path => `https://api.cloudflare.com/client/v4/accounts/${cloudflareAccount}${path}`;
+let contentCache = null, contentCacheAt = 0;
+async function cloudflareFetch(pathname, options = {}) {
+  const response = await fetch(cloudflareApi(pathname), {
+    ...options,
+    headers: { Authorization: `Bearer ${cloudflareToken}`, ...(options.headers || {}) }
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !payload?.success) {
+    const message = payload?.errors?.map(item => item.message).join('; ') || `Cloudflare API HTTP ${response.status}`;
+    throw new Error(message);
+  }
+  return payload;
+}
+async function d1Query(sql, params = []) {
+  const payload = await cloudflareFetch(`/d1/database/${cloudflareDatabase}/query`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sql, params })
+  });
+  const result = payload.result?.[0];
+  if (!result?.success) throw new Error(result?.error || 'D1 query failed');
+  return result.results || [];
+}
 async function readSiteContent() {
+  if (hasRemoteContent) {
+    if (contentCache && Date.now() - contentCacheAt < 5000) return structuredClone(contentCache);
+    const rows = await d1Query('SELECT content_json FROM site_content WHERE id = 1');
+    if (rows.length) contentCache = JSON.parse(rows[0].content_json);
+    else {
+      contentCache = JSON.parse(await fsp.readFile(path.join(root, 'data/site-content.json'), 'utf8'));
+      await d1Query('INSERT OR REPLACE INTO site_content (id, content_json, updated_at) VALUES (1, ?, ?)', [JSON.stringify(contentCache), new Date().toISOString()]);
+    }
+    contentCacheAt = Date.now();
+    return structuredClone(contentCache);
+  }
   try { return JSON.parse(await fsp.readFile(contentFile, 'utf8')); }
   catch (error) {
     if (error.code !== 'ENOENT') throw error;
@@ -97,6 +137,40 @@ async function readSiteContent() {
     await fsp.copyFile(fallback, contentFile);
     return JSON.parse(await fsp.readFile(contentFile, 'utf8'));
   }
+}
+async function writeSiteContent(data) {
+  const serialized = JSON.stringify(data, null, 2);
+  if (hasRemoteContent) {
+    await d1Query('INSERT OR REPLACE INTO site_content (id, content_json, updated_at) VALUES (1, ?, ?)', [JSON.stringify(data), new Date().toISOString()]);
+    contentCache = structuredClone(data); contentCacheAt = Date.now();
+    return;
+  }
+  await fsp.mkdir(path.dirname(contentFile), { recursive: true });
+  const temp = contentFile + '.tmp';
+  await fsp.writeFile(temp, serialized + '\\n', { mode: 0o600 });
+  await fsp.rename(temp, contentFile);
+}
+async function storeUpload(filename, bytes, mimeType) {
+  if (hasRemoteUploads) {
+    await cloudflareFetch(`/storage/kv/namespaces/${cloudflareKV}/values/${encodeURIComponent('uploads:' + filename)}`, {
+      method: 'PUT', headers: { 'Content-Type': mimeType }, body: bytes
+    });
+    return;
+  }
+  await fsp.mkdir(uploadDir, { recursive: true });
+  await fsp.writeFile(path.join(uploadDir, filename), bytes, { flag: 'wx' });
+}
+async function readUpload(filename) {
+  if (hasRemoteUploads) {
+    const response = await fetch(cloudflareApi(`/storage/kv/namespaces/${cloudflareKV}/values/${encodeURIComponent('uploads:' + filename)}`), {
+      headers: { Authorization: `Bearer ${cloudflareToken}` }
+    });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`Cloudflare KV HTTP ${response.status}`);
+    return Buffer.from(await response.arrayBuffer());
+  }
+  try { return await fsp.readFile(path.join(uploadDir, filename)); }
+  catch (error) { if (error.code === 'ENOENT') return null; throw error; }
 }
 function validLink(value, { email = false } = {}) {
   if (typeof value !== 'string' || value.length > 2048) return false;
@@ -182,10 +256,7 @@ async function adminApi(req, res, pathname) {
     let data;
     try { data = validateSiteContent(await readBody(req, 512 * 1024)); }
     catch (error) { return json(res, { error: error.message }, error.statusCode || 400); }
-    await fsp.mkdir(path.dirname(contentFile), { recursive: true });
-    const temp = contentFile + '.tmp';
-    await fsp.writeFile(temp, JSON.stringify(data, null, 2) + '\n', { mode: 0o600 });
-    await fsp.rename(temp, contentFile);
+    await writeSiteContent(data);
     return json(res, { ok: true, savedAt: new Date().toISOString() });
   }
   if (pathname === '/api/admin/upload' && req.method === 'POST') {
@@ -198,10 +269,8 @@ async function adminApi(req, res, pathname) {
     else if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) { ext = 'jpg'; mimeType = 'image/jpeg'; }
     else if (bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP') { ext = 'webp'; mimeType = 'image/webp'; }
     else return json(res, { error: 'Поддерживаются только PNG, JPEG и WebP' }, 415);
-    const directory = uploadDir;
-    await fsp.mkdir(directory, { recursive: true });
     const filename = crypto.randomUUID() + '.' + ext;
-    await fsp.writeFile(path.join(directory, filename), bytes, { flag: 'wx' });
+    await storeUpload(filename, bytes, mimeType);
     return json(res, { url: '/uploads/' + filename, mime: mimeType });
   }
   return json(res, { error: 'Метод не поддерживается' }, 405);
@@ -276,6 +345,14 @@ const server = http.createServer(async (req, res) => {
     const isUpload = pathname.startsWith('/uploads/');
     const uploadName = pathname.slice('/uploads/'.length);
     if (isUpload && (!/^[a-f0-9-]+\.(?:png|jpg|webp)$/.test(uploadName) || path.basename(uploadName) !== uploadName)) return json(res, { error: 'Forbidden' }, 403);
+    if (isUpload && hasRemoteUploads) {
+      const bytes = await readUpload(uploadName);
+      if (!bytes) return json(res, { error: 'Resource not found', path: pathname }, 404);
+      const contentType = mime['.' + uploadName.split('.').pop()] || 'application/octet-stream';
+      res.writeHead(200, { 'Content-Type': contentType, 'Content-Length': bytes.length, 'Cache-Control': 'public, max-age=31536000, immutable' });
+      if (req.method === 'HEAD') return res.end();
+      return res.end(bytes);
+    }
     let file = isUpload ? path.join(uploadDir, uploadName) : path.resolve(publicDir, '.' + pathname);
     if (!isUpload && !file.startsWith(publicDir + path.sep) && file !== publicDir) return json(res, { error: 'Forbidden' }, 403);
     let stat;
