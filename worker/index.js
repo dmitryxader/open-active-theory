@@ -152,11 +152,14 @@ async function staticAsset(request,path) {
   const safe=path.split("/").filter(Boolean);
   if(safe.includes("..")||safe.some(x=>x.startsWith("."))) return new Response("Forbidden",{status:403});
   let target=path==="/"||path==="/index.html"?"/index.html":path;
-  if(target==="/admin") target="/admin/index.html";
+  if(target==="/admin"||target==="/admin/") target="/admin/index.html";
   const headers=new Headers(); if(request.headers.has("range")) headers.set("range",request.headers.get("range"));
   let upstream=await fetch(CDN+target,{headers,cf:{cacheTtl:3600,cacheEverything:true}});
   if([403,404,429].includes(upstream.status)||upstream.status>=500) upstream=await fetch(RAW+target,{headers,cf:{cacheTtl:3600,cacheEverything:true}});
-  if(upstream.status===404&&!target.includes(".")&&!target.startsWith("/assets/")&&!target.startsWith("/remote/")) return fetch(CDN+"/index.html");
+  if(upstream.status===404&&!target.includes(".")&&!target.startsWith("/assets/")&&!target.startsWith("/remote/")) {
+    upstream=await fetch(CDN+"/index.html",{cf:{cacheTtl:3600,cacheEverything:true}});
+    if([403,404,429].includes(upstream.status)||upstream.status>=500) upstream=await fetch(RAW+"/index.html",{cf:{cacheTtl:3600,cacheEverything:true}});
+  }
   const out=new Headers(upstream.headers); secureHeaders(out);
   out.set("cache-control",target.endsWith(".html")?"no-cache":"public, max-age=3600");
   if(target.startsWith("/admin")) out.set("X-Robots-Tag","noindex, nofollow");
