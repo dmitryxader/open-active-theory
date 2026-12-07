@@ -72,7 +72,7 @@ async function readLimited(request,maxBytes) {
     const {done,value}=await reader.read();
     if(done) break;
     total+=value.byteLength;
-    if(total>maxBytes) { await reader.cancel(); return {ok:false}; }
+    if(total>maxBytes) { try { await reader.cancel(); } catch {} return {ok:false}; }
     chunks.push(value);
   }
   const bytes=new Uint8Array(total); let offset=0;
@@ -193,7 +193,10 @@ async function uploadAsset(env,filename) {
   return new Response(bytes,{headers:{"content-type":row.mime,"cache-control":"public, max-age=31536000, immutable","x-content-type-options":"nosniff"}});
 }
 async function assistant(request,env,url) {
-  let data; try { data=await request.json(); } catch { return response({error:"Некорректный JSON"},400); }
+  const raw=await readLimited(request,8*1024);
+  if(!raw.ok) return response({error:"Запрос превышает 8 КБ"},413);
+  let data; try { data=JSON.parse(raw.text); } catch { return response({error:"Некорректный JSON"},400); }
+  if(!data||typeof data!=="object"||Array.isArray(data)) return response({error:"Неверный формат запроса"},400);
   const now=Date.now(); for(const [id,t] of sessions) if(now-t.updatedAt>3600000) sessions.delete(id);
   const action=url.pathname.split("/").pop();
   if(action==="createThread") {
