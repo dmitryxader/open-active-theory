@@ -132,7 +132,7 @@ set('INPUT_Element_4_About_text3d_text', 'Сайты любой сложност
 set('INPUT_Element_5_WorkDetailContent_text3d_text', 'DISPERSION');
 set('INPUT_Element_8_WorkDetailContent_text3d_text', '2026\nWEBCRAFT\nWEB / DIGITAL');
 set('INPUT_Element_15_CleanRoom_text3d_text', '// WEB\nCRAFT ->');
-set('INPUT_Element_20_CleanRoom_text3d_text', 'Создаём сайты и цифровые продукты для бизнеса');
+set('INPUT_Element_20_CleanRoom_text3d_text', 'WE CREATE WEBSITES\\nAND DIGITAL PRODUCTS');
 for (const [key, filename] of [
   ['INPUT_Config_2_About_geometry', 'monogram-home.json'],
   ['INPUT_Config_8_ParticleTest_geometry', 'monogram-home.json'],
