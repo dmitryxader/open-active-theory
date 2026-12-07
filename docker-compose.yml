@@ -24,3 +24,4 @@ services:
 
 volumes:
   webcraft-data:
+    name: webcraft-data
