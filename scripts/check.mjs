@@ -155,7 +155,7 @@ assert.equal(allowedSocket.opened, true);
 assert.equal(allowedSocket.code, 1000);
 const blockedSocket = await websocketClose('https://attacker.example');
 assert.equal(blockedSocket.code, 1008);
-for (let i = 0; i < 19; i++) {
+for (let i = 0; i < 20; i++) {
   const failed = await fetch(base + '/api/admin/content', { headers: { Authorization: 'Bearer invalid-token' } });
   assert.equal(failed.status, 401);
 }
