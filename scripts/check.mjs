@@ -19,6 +19,9 @@ const generatedHtml = await fs.readFile(path.join(publicDir, 'index.html'), 'utf
 assert.ok(generatedHtml.includes('<html lang="ru">'));
 assert.ok(generatedHtml.includes('WEBCRAFT'));
 assert.ok(!generatedHtml.includes('Daily Design'));
+const webManifest = JSON.parse(await fs.readFile(path.join(publicDir, 'assets/meta/manifest.json'), 'utf8'));
+assert.equal(webManifest.name, 'WEBCRAFT');
+assert.equal(webManifest.short_name, 'WEBCRAFT');
 const files = await fs.readdir(path.join(source, 'modules'));
 for (const module of report.preservedModules) {
   const original = (await fs.readFile(path.join(source, 'modules', files.find(file => file.endsWith(`-${module.name}.js`))), 'utf8')).trim();
