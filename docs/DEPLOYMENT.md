@@ -2,6 +2,39 @@
 
 WEBCRAFT currently runs as a Node.js HTTP/WebSocket service. Do not deploy it as a static-only website: the admin API, dynamic CMS routes, uploads, local search and room synchronization require the server.
 
+## Бесплатное размещение: Render Free + Cloudflare D1/KV
+
+Для запуска без платного тарифа подготовлен `render.yaml`. Он разворачивает существующий Node.js/Docker-сервер на Render Free, а постоянные данные хранит отдельно в уже созданных Cloudflare D1 и Workers KV. R2, Containers и Workers Paid не используются.
+
+### Что уже подготовлено
+
+- Cloudflare D1 database `webcraft-content`: таблица `site_content` уже содержит WEBCRAFT, 14 концептов и 6 услуг.
+- Cloudflare KV namespace `WEBCRAFT_UPLOADS`: используется для постоянного хранения загружаемых изображений.
+- `scripts/server.mjs`: умеет читать/сохранять контент через D1 и загружать/отдавать файлы через KV; локальный режим для разработки сохранён.
+- `render.yaml`: бесплатный Docker web service, регион Frankfurt, health check и обязательное требование удалённого хранилища.
+
+### Запуск
+
+1. В Render выберите **New → Blueprint** и подключите репозиторий `dmitryxader/open-active-theory`.
+2. Выберите ветку `feat/20261207/webcraft-brand-adaptation`. Render прочитает `render.yaml` и предложит создать сервис `webcraft` на плане **Free**.
+3. При создании задайте два секрета:
+   - `WEBCRAFT_ADMIN_TOKEN` — случайная строка не короче 32 символов.
+   - `CLOUDFLARE_API_TOKEN` — API-токен Cloudflare с правами **Account D1 Edit** и **Account Workers KV Storage Edit** для этого аккаунта.
+4. Запустите деплой. После успешного запуска откройте URL `*.onrender.com` и проверьте `/__health`. В ответе должны быть `content: cloudflare-d1` и `uploads: cloudflare-kv`.
+5. Админ-панель доступна по адресу `/admin/`.
+
+Не добавляйте Cloudflare API token в GitHub, исходники, `.env.example` или публичные комментарии. Он должен храниться только в секретах Render.
+
+### Реальные ограничения бесплатного тарифа
+
+- Render Free предоставляет 750 часов экземпляра на рабочее пространство в месяц. Сервис засыпает после 15 минут без входящего трафика; пробуждение занимает примерно минуту. Render может перезапустить бесплатный экземпляр в любой момент.
+- У бесплатного Render нет постоянного диска. Контент и изображения поэтому направляются в Cloudflare D1/KV, а не хранятся на файловой системе контейнера.
+- Render прямо не рекомендует Free для production. Это бесплатный публичный запуск/предпросмотр с задержкой первого запроса после простоя, а не гарантия круглосуточной доступности.
+- На бесплатном Cloudflare KV действуют лимиты: 1 GB хранения, 100 000 чтений и 1 000 записей в сутки. У D1 — бесплатные дневные лимиты чтения/записи и ограничение объёма базы. При превышении лимитов операции могут временно завершаться ошибкой.
+- В проекте не подключаются платные сервисы и не создаётся платная инфраструктура. Не переводите Render или Cloudflare на платный план ради этого запуска.
+
+Официальные ограничения: [Render Free](https://render.com/docs/free), [Cloudflare KV pricing](https://developers.cloudflare.com/kv/platform/pricing/), [Cloudflare KV limits](https://developers.cloudflare.com/kv/platform/limits/), [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/).
+
 ## Requirements
 
 - Docker Engine with Docker Compose plugin.
