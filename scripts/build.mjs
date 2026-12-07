@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Shape, Path, ExtrudeGeometry, Vector3 } from 'three';
 import opentype from 'three/addons/libs/opentype.module.js';
 import sharp from 'sharp';
-import { brand, slogan, github, studies } from '../src/content.mjs';
+import { brand, slogan, github, contacts, services, studies } from '../src/content.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const reference = path.join(root, 'vendor/activetheory');
@@ -78,13 +78,13 @@ await adaptModule('ContactUI', input => {
     ['"Los Angeles"', '"Website Design"'], ['"New York City"', '"Web Development"'], ['"Amsterdam"', '"E-commerce"'],
     ['"Privacy Notice"', '"Telegram"'], ['"Newsletter Signup"', '"WhatsApp"'], ['"Careers"', '"MAX"'],
     ['"HELLO@ACTIVETHEORY.NET"', '"CONTACTS COMING SOON"'], ['"Email us at hello@activetheory.net"', '"MAX · WHATSAPP · TELEGRAM — CONTACTS COMING SOON"'],
-    ['"mailto:hello@activetheory.net"', JSON.stringify(github)],
-    ['"https://mailchi.mp/activetheory/newsletter"', JSON.stringify(github)],
-    ['"https://activetheory.notion.site/privacy"', JSON.stringify(github)],
-    ['"https://jobs.lever.co/activetheory"', JSON.stringify(github)],
-    ['"https://www.instagram.com/activetheory"', JSON.stringify(github)],
-    ['"https://www.linkedin.com/company/active-theory/"', JSON.stringify(github)],
-    ['"https://twitter.com/active_theory"', JSON.stringify(github)],
+    ['"mailto:hello@activetheory.net"', JSON.stringify(contacts.email ? 'mailto:' + contacts.email : '#contact')],
+    ['"https://mailchi.mp/activetheory/newsletter"', JSON.stringify(contacts.telegram || '#contact')],
+    ['"https://activetheory.notion.site/privacy"', JSON.stringify(contacts.whatsapp || '#contact')],
+    ['"https://jobs.lever.co/activetheory"', JSON.stringify(contacts.max || '#contact')],
+    ['"https://www.instagram.com/activetheory"', JSON.stringify(contacts.telegram || '#contact')],
+    ['"https://www.linkedin.com/company/active-theory/"', JSON.stringify(contacts.whatsapp || '#contact')],
+    ['"https://twitter.com/active_theory"', JSON.stringify(contacts.max || '#contact')],
     ['"Instagram"', '"Telegram"'], ['"Linked in"', '"WhatsApp"'], ['"Twitter"', '"MAX"'],
     ['assets/images/ui/ig.png', 'assets/daily/github.png'], ['assets/images/ui/in.png', 'assets/daily/monogram.png'], ['assets/images/ui/tw.png', 'assets/daily/github.png']
   ];
@@ -149,15 +149,34 @@ for (const version of ['dev', 'latest']) {
   await write(`remote/cms/projects-${version}.json`, JSON.stringify(studies));
   const social = { url: '/assets/daily/hero.jpg' };
   await write(`remote/cms/metadata-${version}.json`, JSON.stringify({ title: brand, description: slogan, ogImage: social, twitterImage: social }));
-  await write(`remote/cms/contact-${version}.json`, JSON.stringify({ links: [{ title: 'GitHub', url: github }] }));
+  const links = [
+    ['MAX', contacts.max], ['WhatsApp', contacts.whatsapp], ['Telegram', contacts.telegram],
+    ['Email', contacts.email ? 'mailto:' + contacts.email : '']
+  ].filter(([, url]) => url);
+  await write(`remote/cms/contact-${version}.json`, JSON.stringify({ links: links.length ? links.map(([title, url]) => ({ title, url })) : [{ title: 'WEBCRAFT', url: '#contact' }] }));
 }
 await write('local/geo.json', JSON.stringify({ location: { countryCode: 'CN' } }));
 
 // 使用当前网站已有 JPEG 封面，原样复制，不重新压缩或生成图片。
-for (const cover of new Set(studies.map(study => study.video.thumbnail.split('/').at(-1)))) {
-  await write(`assets/daily/${cover}`, await fs.readFile(path.join(originals, cover)));
+for (const study of studies) {
+  const thumbnail = study.video.thumbnail;
+  const localThumbnail = thumbnail.startsWith('/') && !thumbnail.startsWith('//')
+    ? path.join(publicDir, thumbnail.slice(1))
+    : null;
+  if (localThumbnail && !thumbnail.startsWith('/uploads/')) {
+    const cover = path.basename(thumbnail);
+    try { await fs.access(localThumbnail); }
+    catch { await write(thumbnail.slice(1), await fs.readFile(path.join(originals, cover))); }
+  }
+  if (study.video.url && study.video.url.startsWith('/') && study.video.url !== thumbnail) {
+    const sourcePath = path.join(publicDir, thumbnail.replace(/^\\/+/, ''));
+    const targetPath = path.join(publicDir, study.video.url.replace(/^\\/+/, ''));
+    if (path.resolve(sourcePath) !== path.resolve(targetPath)) {
+      await fs.mkdir(path.dirname(targetPath), { recursive: true });
+      await fs.copyFile(sourcePath, targetPath);
+    }
+  }
 }
-for (const study of studies) await write(study.video.url.slice(1), await fs.readFile(path.join(publicDir, study.video.thumbnail)));
 await write('assets/daily/hero.jpg', await fs.readFile(path.join(originals, 'hero.jpg')));
 const fontBytes = await fs.readFile(path.join(root, 'src/assets/bodoni-moda-italic.ttf'));
 const font = opentype.parse(fontBytes.buffer.slice(fontBytes.byteOffset, fontBytes.byteOffset + fontBytes.byteLength));
