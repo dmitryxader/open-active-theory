@@ -1,0 +1,61 @@
+# Production deployment
+
+WEBCRAFT currently runs as a Node.js HTTP/WebSocket service. Do not deploy it as a static-only website: the admin API, dynamic CMS routes, uploads, local search and room synchronization require the server.
+
+## Requirements
+
+- Docker Engine with Docker Compose plugin.
+- A host with persistent disk storage.
+- A reverse proxy or hosting ingress that terminates HTTPS and forwards WebSocket upgrades.
+- A strong admin token (at least 32 random characters).
+
+## Start
+
+Create a `.env` file in the repository root. Do not commit it:
+
+```dotenv
+WEBCRAFT_ADMIN_TOKEN=replace-with-a-long-random-secret
+```
+
+Build and start:
+
+```bash
+docker compose up -d --build
+docker compose logs -f webcraft
+```
+
+The service listens on port 4199. Check `/__health` and open `/admin/` after configuring HTTPS at the reverse proxy.
+
+## Persistent data
+
+The named Docker volume `webcraft-data` is mounted at `/var/lib/webcraft`. It stores:
+
+- `site-content.json` — content edited in the admin panel.
+- `uploads/` — uploaded project covers and logos.
+
+Do not remove this volume when updating the container. Back it up regularly. The generated website files are rebuilt into the image; admin content and uploads remain in the persistent volume.
+
+## Admin panel
+
+Open `/admin/` over HTTPS and enter the value of `WEBCRAFT_ADMIN_TOKEN`. The token is not the GitHub password. Never put it in frontend source code, Git commits, screenshots or public issue comments.
+
+## Reverse proxy
+
+Configure the proxy to forward HTTP requests to the container on port 4199 and preserve the `Upgrade` and `Connection` headers for `/ws`. Enable HTTPS and redirect plain HTTP to HTTPS. Do not expose port 4199 directly to the public internet when a reverse proxy is available.
+
+## Updates
+
+After pulling a reviewed commit:
+
+```bash
+docker compose up -d --build
+```
+
+The persistent volume is retained across container rebuilds. Verify the homepage, `/admin/`, project details, contact links, uploads and WebSocket-dependent features after each update.
+
+## Current limitations
+
+- The container image and deployment files are prepared in the repository; no production host or domain has been provisioned by this commit.
+- A public deployment still requires a host with persistent storage and HTTPS.
+- The admin token must be generated and stored by the deployment owner.
+- Browser-based production acceptance and a backup/restore drill remain required before treating the service as production-ready.
