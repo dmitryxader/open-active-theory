@@ -111,9 +111,9 @@ const info = 'Active Theory is a creative digital production studio founded in 2
 const infoStart = app.indexOf(info), infoEnd = app.indexOf('"', infoStart);
 assert.ok(infoStart > 0 && infoEnd > infoStart);
 app = replace(app, app.slice(infoStart, infoEnd), `${brand}. ${slogan} We design and build websites and digital products for businesses in Russia.`, 'WebMCP 品牌介绍');
-app = app.replaceAll('Get more information about Active Theory, the agency that created this website.', `Get more information about ${brand}, the design collection shown here.`)
+app = app.replaceAll('Get more information about Active Theory, the agency that created this website.', `Get more information about ${brand}, the website studio shown here.`)
   .replaceAll('Open the contact modal for Active Theory.', `Open the contact modal for ${brand}.`)
-  .replaceAll('Please use the provided email to reach out.', 'Please use the provided GitHub link.');
+  .replaceAll('Please use the provided email to reach out.', 'Use one of the contact channels shown here.');
 await write('assets/js/app.1780406240914.js', app);
 
 let html = await fs.readFile(path.join(reference, 'index.html'), 'utf8');
