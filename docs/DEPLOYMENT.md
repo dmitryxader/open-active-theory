@@ -33,7 +33,7 @@ WEBCRAFT currently runs as a Node.js HTTP/WebSocket service. Do not deploy it as
 - Бесплатные лимиты Cloudflare: KV — 1 GB хранения, 100 000 чтений, 1 000 записей/удалений и 1 000 list-запросов в сутки; размер одного значения — до 25 MiB. D1 — 500 MB на базу, 5 GB суммарно на аккаунт, 5 млн строк чтения и 100 000 строк записи в сутки. При превышении бесплатных лимитов операции Cloudflare завершаются ошибкой до сброса квоты; данные не удаляются.
 - В проекте не подключаются платные сервисы и не создаётся платная инфраструктура. Не переводите Render или Cloudflare на платный план ради этого запуска.
 
-Официальные ограничения: [Render Free](https://render.com/docs/free), [Cloudflare KV pricing](https://developers.cloudflare.com/kv/platform/pricing/), [Cloudflare KV limits](https://developers.cloudflare.com/kv/platform/limits/), [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/).
+Официальные ограничения: [Render Free](https://render.com/docs/free), [Render outbound bandwidth](https://render.com/docs/outbound-bandwidth), [Render Hobby plan](https://render.com/docs/new-workspace-plans), [Cloudflare KV pricing](https://developers.cloudflare.com/kv/platform/pricing/), [Cloudflare KV limits](https://developers.cloudflare.com/kv/platform/limits/), [Cloudflare D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/).
 
 ### Если не подключать GitHub к Render
 
