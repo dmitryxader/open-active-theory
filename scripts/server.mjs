@@ -205,7 +205,7 @@ const server = http.createServer(async (req, res) => {
       const transliteration = { А:'A', Б:'B', В:'V', Г:'G', Д:'D', Е:'E', Ё:'E', Ж:'ZH', З:'Z', И:'I', Й:'I', К:'K', Л:'L', М:'M', Н:'N', О:'O', П:'P', Р:'R', С:'S', Т:'T', У:'U', Ф:'F', Х:'H', Ц:'TS', Ч:'CH', Ш:'SH', Щ:'SHCH', Ъ:'', Ы:'Y', Ь:'', Э:'E', Ю:'YU', Я:'YA' };
       const toLatin = value => String(value).toUpperCase().replace(/[А-ЯЁ]/g, char => transliteration[char] ?? char).replace(/[^A-Z0-9 &.-]/g, '');
       uil.INPUT_Element_3_About_text3d_text = toLatin(content.brand);
-      uil.INPUT_Element_4_About_text3d_text = toLatin(content.brand) + '\nWEBSITE DESIGN\nDEVELOPMENT\nDIGITAL EXPERIENCES';
+      uil.INPUT_Element_4_About_text3d_text = toLatin(content.brand) + '\n' + toLatin(content.slogan);
       uil.INPUT_Element_20_CleanRoom_text3d_text = content.services.map(toLatin).join('\n');
       return json(res, uil);
     }
@@ -216,11 +216,16 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(svg) }); return res.end(svg);
     }
     if (pathname === '/assets/js/app.1780406240914.js') {
-      const c = (await readSiteContent()).contacts;
+      const content = await readSiteContent();
+      const c = content.contacts;
       let script = await fsp.readFile(path.join(publicDir, pathname.slice(1)), 'utf8');
       const summary = [['MAX', c.max], ['WHATSAPP', c.whatsapp], ['TELEGRAM', c.telegram], ['EMAIL', c.email]].filter(([, value]) => value).map(([label]) => label).join(' · ') || 'CONTACTS COMING SOON';
       script = script.replaceAll(JSON.stringify('CONTACTS COMING SOON'), JSON.stringify(summary))
         .replaceAll(JSON.stringify('MAX · WHATSAPP · TELEGRAM — CONTACTS COMING SOON'), JSON.stringify(summary));
+      const defaults = JSON.parse(await fsp.readFile(path.join(root, 'data/site-content.json'), 'utf8'));
+      const defaultAbout = `${defaults.brand}. ${defaults.slogan} We design and build websites and digital products for businesses in Russia.`;
+      const currentAbout = `${content.brand}. ${content.slogan} We design and build websites and digital products for businesses in Russia.`;
+      script = script.replaceAll(defaultAbout, currentAbout);
       const replacements = {
         'https://webcraft.invalid/max': c.max || '#contact',
         'https://webcraft.invalid/whatsapp': c.whatsapp || '#contact',
