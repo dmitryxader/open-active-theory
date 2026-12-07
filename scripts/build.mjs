@@ -147,6 +147,7 @@ await write('assets/data/uil.1780406240914.json', JSON.stringify(uil));
 await write('assets/data/uil.json', JSON.stringify(uil));
 for (const version of ['dev', 'latest']) {
   await write(`remote/cms/projects-${version}.json`, JSON.stringify(studies));
+  await write(`remote/cms/services-${version}.json`, JSON.stringify(services));
   const social = { url: '/assets/daily/hero.jpg' };
   await write(`remote/cms/metadata-${version}.json`, JSON.stringify({ title: brand, description: slogan, ogImage: social, twitterImage: social }));
   const links = [
@@ -155,7 +156,7 @@ for (const version of ['dev', 'latest']) {
   ].filter(([, url]) => url);
   await write(`remote/cms/contact-${version}.json`, JSON.stringify({ links: links.length ? links.map(([title, url]) => ({ title, url })) : [{ title: 'WEBCRAFT', url: '#contact' }] }));
 }
-await write('local/geo.json', JSON.stringify({ location: { countryCode: 'CN' } }));
+await write('local/geo.json', JSON.stringify({ location: { countryCode: 'RU' } }));
 
 // 使用当前网站已有 JPEG 封面，原样复制，不重新压缩或生成图片。
 for (const study of studies) {
