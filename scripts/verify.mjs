@@ -114,10 +114,10 @@ async function inspect(mobile) {
       });
       const tags = await page.evaluate(() => CMSData.workPages.toJSON().map(p => p.tags));
       assert.ok(tags.length && tags.every(tag => tag.includes('motion'))); item.interactions.filter = { tag: 'motion', count: tags.length };
-      const input = page.locator('.ChatDOM textarea').first(); await input.fill('Dispersion'); await input.press('Enter');
-      await page.waitForFunction(() => AppState.get('Work/project')?.perma === 'dispersion', null, { timeout: 15000 });
+      const input = page.locator('.ChatDOM textarea').first(); await input.fill('Brand Experience'); await input.press('Enter');
+      await page.waitForFunction(() => AppState.get('Work/project')?.perma === 'brand-experience', null, { timeout: 15000 });
       await page.waitForFunction(() => !AppState.get('InteractAIAssistant/isThinking')); await page.waitForTimeout(3000);
-      await shot('search-detail'); item.interactions.search = 'dispersion';
+      await shot('search-detail'); item.interactions.search = 'brand-experience';
       assert.equal(await page.locator('video').count(), 0); assert.equal(videoRequests.length, 0);
     }
     assert.equal(errors.length, 0, JSON.stringify(errors)); assert.equal(graphicsErrors.length, 0, JSON.stringify(graphicsErrors)); assert.equal(external.length, 0, JSON.stringify(external));
