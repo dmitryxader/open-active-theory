@@ -106,6 +106,12 @@ Oracle Cloud Infrastructure documents an Always Free Ampere A1 allowance equival
 
 This is only a deployment candidate, not an active host. Oracle sign-up generally requires phone and credit/debit-card verification; a temporary authorization hold may appear, although the card is not charged unless the account is upgraded. Always Free capacity can be unavailable in a region, and idle compute instances may be reclaimed if usage stays below Oracle's stated thresholds for seven days. See [Oracle's sign-up requirements](https://docs.oracle.com/en-us/iaas/Content/GSG/Tasks/signingup_topic-Sign_Up_for_Free_Oracle_Cloud_Promotion.htm) and [idle instance policy](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm). Keep all resources inside the Always Free limits and do not upgrade to Pay As You Go without checking costs.
 
+### Бесплатный адрес без покупки домена
+
+Для бесплатного публичного адреса можно использовать DuckDNS: создать поддомен вида `имя.duckdns.org`, направить его на публичный IPv4-адрес VM и настроить автоматическое обновление IP. DuckDNS предоставляет HTTPS API обновления DNS-записи: [официальная спецификация](https://www.duckdns.org/spec.jsp).
+
+После того как DNS начнёт указывать на VM, в Caddyfile можно указать этот поддомен вместо `your-domain.example`. Caddy сможет автоматически запросить HTTPS-сертификат, если домен корректно разрешается извне и входящие порты 80/443 доступны. Сам DuckDNS не заменяет сервер и не устраняет требования Oracle к регистрации.
+
 ## Current limitations
 
 - The container image and deployment files are prepared in the repository; no production host or domain has been provisioned.
