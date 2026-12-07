@@ -1,4 +1,4 @@
-export const github = 'https://github.com/dmitryxader/open-active-theory';
+export const github = '#contact';
 export const brand = 'WEBCRAFT';
 export const slogan = 'Сайты любой сложности. Дизайн, разработка и цифровые решения.';
 
