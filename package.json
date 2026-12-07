@@ -7,7 +7,7 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/server.mjs",
     "start": "node scripts/server.mjs",
-    "check": "node scripts/check.mjs",
+    "check": "node --check worker/index.js && node scripts/check.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:sync": "node scripts/verify_sync.mjs",
     "verify:music": "node scripts/verify_music.mjs",
