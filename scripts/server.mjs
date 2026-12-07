@@ -164,6 +164,35 @@ const server = http.createServer(async (req, res) => {
       const links = [['MAX', c.max], ['WhatsApp', c.whatsapp], ['Telegram', c.telegram], ['Email', c.email ? 'mailto:' + c.email : '']].filter(([, url]) => url);
       return json(res, { links: links.length ? links.map(([title, url]) => ({ title, url })) : [{ title: 'WEBCRAFT', url: '#contact' }] });
     }
+    if (pathname === '/remote/cms/services-dev.json' || pathname === '/remote/cms/services-latest.json') return json(res, (await readSiteContent()).services);
+    if (pathname === '/' || pathname === '/index.html') {
+      const content = await readSiteContent();
+      const escape = value => String(value).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      let html = await fsp.readFile(path.join(publicDir, 'index.html'), 'utf8');
+      html = html.replaceAll('WEBCRAFT', escape(content.brand)).replaceAll('Сайты любой сложности. Дизайн, разработка и цифровые решения.', escape(content.slogan));
+      res.writeHead(200, { 'Content-Type': mime['.html'], 'Cache-Control': 'no-store' }); return res.end(html);
+    }
+    if (pathname === '/assets/data/uil.1780406240914.json' || pathname === '/assets/data/uil.json') {
+      const content = await readSiteContent();
+      const file = pathname.endsWith('uil.json') ? 'uil.json' : 'uil.1780406240914.json';
+      const uil = JSON.parse(await fsp.readFile(path.join(publicDir, 'assets/data', file), 'utf8'));
+      uil.INPUT_Element_3_About_text3d_text = content.brand.toUpperCase();
+      uil.INPUT_Element_4_About_text3d_text = content.brand.toUpperCase() + '\nWEBSITE DESIGN\nDEVELOPMENT\nDIGITAL EXPERIENCES';
+      uil.INPUT_Element_20_CleanRoom_text3d_text = content.services.map(x => x.toUpperCase()).join('\n');
+      return json(res, uil);
+    }
+    if (pathname === '/assets/js/app.1780406240914.js') {
+      const c = (await readSiteContent()).contacts;
+      let script = await fsp.readFile(path.join(publicDir, pathname.slice(1)), 'utf8');
+      const replacements = {
+        'https://webcraft.invalid/max': c.max || '#contact',
+        'https://webcraft.invalid/whatsapp': c.whatsapp || '#contact',
+        'https://webcraft.invalid/telegram': c.telegram || '#contact',
+        'https://webcraft.invalid/email': c.email ? 'mailto:' + c.email : '#contact'
+      };
+      for (const [from, to] of Object.entries(replacements)) script = script.replaceAll(JSON.stringify(from), JSON.stringify(to));
+      res.writeHead(200, { 'Content-Type': mime['.js'], 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(script) }); return res.end(script);
+    }
     if (pathname.startsWith('/api/assistant/') && req.method === 'POST') return await assistant(req, res, pathname.split('/').at(-1));
     let file = path.resolve(publicDir, '.' + pathname);
     if (!file.startsWith(publicDir + path.sep) && file !== publicDir) return json(res, { error: 'Forbidden' }, 403);
