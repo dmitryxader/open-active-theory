@@ -273,9 +273,24 @@ function leave(socket) {
   socket.room = null;
 }
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 256 * 1024, perMessageDeflate: false });
-wss.on('connection', socket => {
+wss.on('connection', (socket, request) => {
+  // Reject cross-site browser WebSocket handshakes; non-browser clients may omit Origin.
+  const origin = request.headers.origin;
+  if (origin) {
+    let originHost = '';
+    try { originHost = new URL(origin).host.toLowerCase(); } catch {}
+    if (!originHost || originHost !== String(request.headers.host || '').toLowerCase()) {
+      socket.close(1008, 'Origin not allowed');
+      return;
+    }
+  }
   socket.playerId = crypto.randomUUID();
+  let messageWindowStarted = Date.now(), messageCount = 0;
   socket.on('message', (buffer, binary) => {
+    // Bound per-connection event volume without changing normal interactive sync.
+    const now = Date.now();
+    if (now - messageWindowStarted >= 10000) { messageWindowStarted = now; messageCount = 0; }
+    if (++messageCount > 1200) { socket.close(1008, 'Rate limit exceeded'); return; }
     const text = binary ? null : buffer.toString();
     if (text === 'ping') return socket.send('pong');
     if (!text) return;
