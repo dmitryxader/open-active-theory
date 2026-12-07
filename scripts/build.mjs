@@ -105,7 +105,7 @@ await adaptModule('ChatDOM', input => {
 });
 app = replace(app, 'https://atlab.io', github, '实验室链接');
 app = replace(app, 'Active Theory · Creative Digital Experiences', `${brand} · ${slogan}`, '文档标题');
-app = replace(app, '${data.title} · Active Theory', '${data.title} · Daily Design .Art', '详情文档标题');
+app = replace(app, '${data.title} · Active Theory', '${data.title} · ${brand}', '详情文档标题');
 // 原站 WebMCP 的静态介绍也属于内容，避免读到原机构履历。
 const info = 'Active Theory is a creative digital production studio founded in 2012.';
 const infoStart = app.indexOf(info), infoEnd = app.indexOf('"', infoStart);
