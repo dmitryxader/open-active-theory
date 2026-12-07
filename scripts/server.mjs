@@ -39,13 +39,22 @@ async function readBody(req, maxBytes = 65536) {
   catch { const error = new Error('Некорректный JSON'); error.statusCode = 400; throw error; }
 }
 async function assistant(req, res, action) {
-  const data = await readBody(req);
+  const data = await readBody(req, 16 * 1024);
+  const now = Date.now();
+  // Keep the in-memory assistant bounded on a long-running public process.
+  for (const [id, thread] of threads) if (now - thread.updatedAt > 60 * 60 * 1000) threads.delete(id);
   if (action === 'createThread') {
-    const id = crypto.randomUUID(); threads.set(id, { query: '', project: null }); return json(res, { id });
+    if (threads.size >= 1000) return json(res, { error: 'Слишком много активных сессий, попробуйте позже' }, 503);
+    const id = crypto.randomUUID(); threads.set(id, { query: '', project: null, updatedAt: now }); return json(res, { id });
   }
   const thread = threads.get(data.threadId);
   if (!thread) return json(res, { error: 'Unknown thread' }, 404);
-  if (action === 'createMessage') { thread.query = data.content || ''; return json(res, { message: thread.query }); }
+  thread.updatedAt = now;
+  if (action === 'createMessage') {
+    if (typeof data.content !== 'string' || data.content.length > 500) return json(res, { error: 'Запрос должен содержать не более 500 символов' }, 400);
+    thread.query = data.content.trim();
+    return json(res, { message: thread.query });
+  }
   if (action === 'createRun') {
     const projects = JSON.parse(await fsp.readFile(path.join(publicDir, 'remote/cms/projects-dev.json'), 'utf8'));
     const translations = [
