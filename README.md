@@ -38,7 +38,7 @@ WEBCRAFT 是面向俄罗斯市场的网站开发工作室品牌。该仓库以�
 
 ## Развёртывание
 
-**Бесплатный вариант:** Render Free + Cloudflare D1/KV. Подготовлен [Blueprint](render.yaml); контент и загруженные изображения сохраняются вне эфемерного контейнера. У бесплатного Render есть засыпание после 15 минут простоя и ограничения по часам/ресурсам. Подробности и точные ограничения — в [инструкции](docs/DEPLOYMENT.md).
+**Бесплатный вариант уже развёрнут:** [WEBCRAFT](https://webcraft-digital.workers.dev/) на Cloudflare Workers + D1. Админ-панель: [/admin/](https://webcraft-digital.workers.dev/admin/). Отдельный домен не нужен. Статические файлы отдаются через jsDelivr из публичного GitHub-репозитория; у текущей схемы есть ограничения по загрузкам и WebSocket-синхронизации. Подробности — в [инструкции по бесплатному размещению](docs/DEPLOYMENT.md).
 
 Для собственного сервера также подготовлены [Dockerfile](Dockerfile) и [Docker Compose](docker-compose.yml). Статический хостинг без серверной части не поддерживает админку, загрузки и WebSocket.
 
@@ -103,7 +103,7 @@ PORT=4200 npm run dev
 | 实时渲染 | WebGL、GLSL | 光学材质、GPU 粒子、流体、离屏纹理和后期合成 |
 | 内容与配置 | ES Modules、UIL、JSON | 品牌、作品、场景配置及资源映射 |
 | 素材构建 | Three.js、opentype、Sharp | W 模型、字体轮廓、字标贴图与图标生成 |
-| 本地服务 | Node.js HTTP、ws | 资源读取、Range、深链接、作品查询与房间同步 |
+| Node.js 本地服务 | Node.js HTTP、ws | Локальный запуск, Range, глубокие ссылки, поиск и комнаты |\n| Бесплатный runtime | Cloudflare Workers、D1 | Публичный API, CMS, админка и хранение контента |
 | 工程验证 | Playwright、Node.js assert、GitHub Actions | 资源与参数核验、桌面/移动端交互和 CI |
 
 **Three.js 用于构建品牌几何；浏览器的场景渲染仍由 Hydra 完成。** opentype 使用 Three.js 附带的模块，具体依赖版本锁定在 `package-lock.json`。
