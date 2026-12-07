@@ -236,8 +236,14 @@ function websocket(request) {
     if(Date.now()-windowStart>10000){windowStart=Date.now();count=0;}
     if(++count>1200){server.close(1008,"Rate limit exceeded");return;}
     if(event.data==="ping"){server.send("pong");return;}
-    if(typeof event.data!=="string") return;
-    if(new TextEncoder().encode(event.data).byteLength>64*1024){server.close(1009,"Message too large");return;}
+    if(typeof event.data==="string") {
+      if(new TextEncoder().encode(event.data).byteLength>64*1024){server.close(1009,"Message too large");return;}
+    } else {
+      const binarySize=event.data instanceof ArrayBuffer?event.data.byteLength:
+        ArrayBuffer.isView(event.data)?event.data.byteLength:0;
+      if(binarySize>64*1024){server.close(1009,"Message too large");return;}
+      return;
+    }
     try {
       if(event.data.startsWith("binary:")){if(server._room)for(const m of server._room.members)if(m.readyState===1)m.send(event.data.slice(7));return;}
       const d=JSON.parse(event.data),e=d._evt;
