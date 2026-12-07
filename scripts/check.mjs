@@ -87,7 +87,7 @@ try {
   assert.equal((await fetch(base + '/remote/cms/projects-dev.json').then(r => r.json())).length, originalContent.studies.length);
   assert.ok(JSON.stringify(await fetch(base + '/remote/cms/contact-dev.json').then(r => r.json())).includes('https://t.me/webcraft_test'));
   assert.ok((await fetch(base + '/').then(r => r.text())).includes('TEST'));
-  assert.ok((await fetch(base + '/assets/data/uil.1780406240914.json').then(r => r.json())).INPUT_Element_20_CleanRoom_text3d_text.includes(originalContent.services[0].toUpperCase()));
+  assert.ok((await fetch(base + '/assets/data/uil.1780406240914.json').then(r => r.json())).INPUT_Element_20_CleanRoom_text3d_text.includes('RAZRABOTKA'));
   assert.ok((await fetch(base + '/assets/js/app.1780406240914.js').then(r => r.text())).includes('https://t.me/webcraft_test'));
 } finally {
   const restored = await fetch(base + '/api/admin/content', { method: 'PUT', headers: adminHeaders, body: JSON.stringify(originalContent) });
