@@ -62,6 +62,23 @@ function validateContent(data) {
   });
   return {brand:data.brand.trim(),slogan:data.slogan.trim(),contacts:{max:c.max||"",whatsapp:c.whatsapp||"",telegram:c.telegram||"",email:c.email||""},services:data.services.map(x=>x.trim()).filter(Boolean),studies};
 }
+async function readLimited(request,maxBytes) {
+  const declared=Number(request.headers.get("content-length")||0);
+  if(declared>maxBytes) return {ok:false};
+  if(!request.body) return {ok:true,text:""};
+  const reader=request.body.getReader(), chunks=[];
+  let total=0;
+  while(true) {
+    const {done,value}=await reader.read();
+    if(done) break;
+    total+=value.byteLength;
+    if(total>maxBytes) { await reader.cancel(); return {ok:false}; }
+    chunks.push(value);
+  }
+  const bytes=new Uint8Array(total); let offset=0;
+  for(const chunk of chunks) { bytes.set(chunk,offset); offset+=chunk.byteLength; }
+  return {ok:true,text:new TextDecoder().decode(bytes)};
+}
 function allowed(req,expected) {
   const supplied=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
   if(expected.length<24||supplied.length!==expected.length) return false;
@@ -85,17 +102,17 @@ async function admin(request,env,url) {
   failures.delete(request.headers.get("CF-Connecting-IP")||"unknown");
   if(url.pathname==="/api/admin/content"&&request.method==="GET") return response(await getContent(env));
   if(url.pathname==="/api/admin/content"&&request.method==="PUT") {
-    const body=await request.text();
-    if(body.length>512*1024) return response({error:"Размер данных сайта превышает 512 КБ"},413);
-    let raw; try { raw=JSON.parse(body); } catch { return response({error:"Некорректный JSON"},400); }
+    const body=await readLimited(request,512*1024);
+    if(!body.ok) return response({error:"Размер данных сайта превышает 512 КБ"},413);
+    let raw; try { raw=JSON.parse(body.text); } catch { return response({error:"Некорректный JSON"},400); }
     let data; try { data=validateContent(raw); } catch(e) { return response({error:e.message},400); }
     await env.DB.prepare("INSERT OR REPLACE INTO site_content (id,content_json,updated_at) VALUES (1,?,?)").bind(JSON.stringify(data),new Date().toISOString()).run();
     return response({ok:true,savedAt:new Date().toISOString()});
   }
   if(url.pathname==="/api/admin/upload"&&request.method==="POST") {
-    const raw=await request.text();
-    if(raw.length>MAX_UPLOAD*1.5+8192) return response({error:"Максимальный размер файла — 1,2 МБ"},413);
-    let body; try { body=JSON.parse(raw); } catch { return response({error:"Некорректный JSON"},400); }
+    const raw=await readLimited(request,MAX_UPLOAD*1.5+8192);
+    if(!raw.ok) return response({error:"Максимальный размер файла — 1,2 МБ"},413);
+    let body; try { body=JSON.parse(raw.text); } catch { return response({error:"Некорректный JSON"},400); }
     if(typeof body.data!=="string"||body.data.length>MAX_UPLOAD*1.5+8||!/^[A-Za-z0-9+/]+={0,2}$/.test(body.data)) return response({error:"Некорректный файл"},400);
     let bytes; try { bytes=Uint8Array.from(atob(body.data),c=>c.charCodeAt(0)); } catch { return response({error:"Некорректный base64"},400); }
     if(!bytes.length||bytes.length>MAX_UPLOAD) return response({error:"Максимальный размер изображения — 1,2 МБ"},413);
