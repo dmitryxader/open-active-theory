@@ -67,6 +67,12 @@ The connected Cloudflare account was checked during project work. Its Containers
 
 A genuinely free static host would only publish the front-end files; it would **not** provide a working admin panel, persistent uploads or room synchronization. Do not describe that as a complete WEBCRAFT deployment.
 
+### Potential always-free VM
+
+Oracle Cloud Infrastructure documents an Always Free Ampere A1 allowance equivalent to up to 2 OCPUs and 12 GB RAM, plus 200 GB of combined block-volume storage in the tenancy's home region. This is sufficient on paper for the current Docker deployment, including its persistent volume. See [Oracle Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm).
+
+This is only a deployment candidate, not an active host. Oracle sign-up generally requires phone and credit/debit-card verification; a temporary authorization hold may appear, although the card is not charged unless the account is upgraded. Always Free capacity can be unavailable in a region, and idle compute instances may be reclaimed if usage stays below Oracle's stated thresholds for seven days. See [Oracle's sign-up requirements](https://docs.oracle.com/en-us/iaas/Content/GSG/Tasks/signingup_topic-Sign_Up_for_Free_Oracle_Cloud_Promotion.htm) and [idle instance policy](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm). Keep all resources inside the Always Free limits and do not upgrade to Pay As You Go without checking costs.
+
 ## Current limitations
 
 - The container image and deployment files are prepared in the repository; no production host or domain has been provisioned.
