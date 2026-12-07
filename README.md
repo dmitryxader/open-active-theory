@@ -2,7 +2,7 @@
 
 <h1>WEBCRAFT</h1>
 
-<p><strong>WEBCRAFT · WebGL 互动叙事与光学设计实验</strong></p>
+<p><strong>WEBCRAFT · Website design / Development / Digital experiences</strong></p>
 <p>Сайты любой сложности. Дизайн, разработка и цифровые решения.</p>
 
 <p>
@@ -32,7 +32,7 @@ WEBCRAFT 是面向俄罗斯市场的网站开发工作室品牌。该仓库以�
 - **六段连续场景**：Home、About、Work、TreeScene、CleanRoom、Footer，通过滚动驱动镜头和相邻场景转场。
 - **实时光学材质**：折射、色散、流体扰动、粒子、Bloom 与光芒共同构成 WebGL 画面。
 - **完整作品交互**：14 项 UI/UX 研究，支持作品墙、标签筛选、本地检索、详情展开、全屏图片与深链接。
-- **自有品牌几何**：由斜体 D 的字体轮廓构建真实三维模型，适配不同场景的尺寸与材质。
+- **自有品牌几何**：由字体轮廓构建 WEBCRAFT 的 W 三维模型，适配不同场景的尺寸与材质。
 - **可维护的内容适配层**：品牌与作品集中配置，构建时检查核心视觉模块、场景参数和 GLSL 基线。
 - **桌面与移动布局**：保留原响应式分支、触摸交互、音乐控件和双端房间同步协议。
 
@@ -68,9 +68,9 @@ PORT=4200 npm run dev
 
 ## 预览
 
-以下均为当前网站的实际运行截图，采集于 2026-10-03。桌面视口为 **1440 × 900**，移动端为 **390 × 844** 的浏览器模拟；静态截图展示场景外观，完整动画与交互请在本地体验。
+以下均为当前网站的实际运行截图，采集于 2026-10-03。桌面视口为 **1440 × 900**，移动端为 **390 × 844** 的浏览器模拟；这些截图来自仓库早期基线，W 品牌模型和管理面板的最新运行截图尚待 CI/浏览器复测后更新。
 
-| 首屏 · D 模型与粒子 | 作品墙 · 螺旋布局与折射卡片 |
+| 首屏 · W 模型与粒子 | 作品墙 · 螺旋布局与折射卡片 |
 | --- | --- |
 | <img src="docs/images/home.png" width="380" alt="首屏 D 模型、粒子与双螺旋"> | <img src="docs/images/work.png" width="380" alt="UI/UX 作品墙与玻璃卡片"> |
 
@@ -117,7 +117,7 @@ flowchart LR
 
 | 场景 | 原 `vh` 配置 | 内容与视觉 |
 | --- | --- | --- |
-| Home | 4 | 可拖拽的 D、粒子与双螺旋 |
+| Home | 4 | 可拖拽的 W、粒子与双螺旋 |
 | About | 1 | 品牌文字、slogan 与折射 D |
 | Work | 10 | 14 项研究、螺旋作品墙与详情 |
 | TreeScene | 2 | 品牌模型与粒子场景 |
@@ -145,9 +145,9 @@ flowchart LR
 
 检查脚本逐字段比较配置：当前 **2578 项非内容 UIL 字段**保持原值，品牌、文字、模型与媒体字段单独记录。构建记录保存在 `.artifacts/adaptation-manifest.json`，方便追踪适配位置和资源指纹。
 
-### 4. 品牌 D 模型
+### 4. WEBCRAFT W 品牌模型
 
-三维 D 来自 `src/assets/monogram-shape.json` 中的轮廓与孔洞。构建使用 Three.js 的 `Shape`、`Path` 和 `ExtrudeGeometry` 完成挤出、倒角、居中与法线计算，再分别生成 Home、TreeScene 和粒子场景需要的几何。
+三维 W 由 Bodoni Moda 字体的 OpenType 字形轮廓生成。构建读取 W 的曲线指令，使用 Three.js 的 `Shape` 和 `ExtrudeGeometry` 完成挤出、倒角、居中与法线计算，再分别生成 Home、TreeScene 和粒子场景需要的几何。旧的 `src/assets/monogram-shape.json` 保留为参考输入，不再作为当前品牌模型。
 
 模型适配原几何的尺寸、深度与中心约定，外部位置、旋转、镜头、材质和交互继续沿用原配置。Bodoni Moda 字体用于 D 图像，预先保存的字标 SVG 消除了系统字体依赖。
 
@@ -198,7 +198,7 @@ open-active-theory/
 | --- | --- |
 | 品牌、联系方式、服务和作品内容 | [data/site-content.json](data/site-content.json) 与 [管理面板说明](docs/ADMIN.md) |
 | 封面与背景图片 | [src/assets/covers/](src/assets/covers/) 及作品配置中的媒体映射 |
-| D 轮廓、字标、字体 | [src/assets/](src/assets/) |
+| W 字形、字标、字体 | [src/assets/](src/assets/) |
 | 内容适配与几何生成规则 | [scripts/build.mjs](scripts/build.mjs) |
 | 服务端查询和同步协议 | [scripts/server.mjs](scripts/server.mjs) |
 
