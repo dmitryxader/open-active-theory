@@ -11,10 +11,16 @@ WEBCRAFT currently runs as a Node.js HTTP/WebSocket service. Do not deploy it as
 
 ## Start
 
-Create a `.env` file in the repository root. Do not commit it:
+Generate a 256-bit token on the host:
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Create a `.env` file in the repository root and paste the generated value. Do not commit it:
 
 ```dotenv
-WEBCRAFT_ADMIN_TOKEN=replace-with-a-long-random-secret
+WEBCRAFT_ADMIN_TOKEN=paste-the-generated-64-character-hex-token-here
 ```
 
 Build and start:
