@@ -192,6 +192,12 @@ const server = http.createServer(async (req, res) => {
       uil.INPUT_Element_20_CleanRoom_text3d_text = content.services.map(toLatin).join('\n');
       return json(res, uil);
     }
+    if (pathname === '/assets/daily/wordmark.svg') {
+      const content = await readSiteContent();
+      const escapeXml = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+      const svg = (await fsp.readFile(path.join(publicDir, 'assets/daily/wordmark.svg'), 'utf8')).replaceAll('WEBCRAFT', escapeXml(content.brand));
+      res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(svg) }); return res.end(svg);
+    }
     if (pathname === '/assets/js/app.1780406240914.js') {
       const c = (await readSiteContent()).contacts;
       let script = await fsp.readFile(path.join(publicDir, pathname.slice(1)), 'utf8');
