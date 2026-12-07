@@ -202,6 +202,9 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/assets/js/app.1780406240914.js') {
       const c = (await readSiteContent()).contacts;
       let script = await fsp.readFile(path.join(publicDir, pathname.slice(1)), 'utf8');
+      const summary = [['MAX', c.max], ['WHATSAPP', c.whatsapp], ['TELEGRAM', c.telegram], ['EMAIL', c.email]].filter(([, value]) => value).map(([label]) => label).join(' · ') || 'CONTACTS COMING SOON';
+      script = script.replaceAll(JSON.stringify('CONTACTS COMING SOON'), JSON.stringify(summary))
+        .replaceAll(JSON.stringify('MAX · WHATSAPP · TELEGRAM — CONTACTS COMING SOON'), JSON.stringify(summary));
       const replacements = {
         'https://webcraft.invalid/max': c.max || '#contact',
         'https://webcraft.invalid/whatsapp': c.whatsapp || '#contact',
