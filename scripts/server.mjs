@@ -207,7 +207,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith('/api/assistant/') && req.method === 'POST') return await assistant(req, res, pathname.split('/').at(-1));
     const isUpload = pathname.startsWith('/uploads/');
     const uploadName = pathname.slice('/uploads/'.length);
-    if (isUpload && (!uploadName || path.basename(uploadName) !== uploadName)) return json(res, { error: 'Forbidden' }, 403);
+    if (isUpload && (!/^[a-f0-9-]+\\.(?:png|jpg|webp)$/.test(uploadName) || path.basename(uploadName) !== uploadName)) return json(res, { error: 'Forbidden' }, 403);
     let file = isUpload ? path.join(uploadDir, uploadName) : path.resolve(publicDir, '.' + pathname);
     if (!isUpload && !file.startsWith(publicDir + path.sep) && file !== publicDir) return json(res, { error: 'Forbidden' }, 403);
     let stat;
