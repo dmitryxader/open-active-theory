@@ -76,16 +76,16 @@ await adaptModule('ContactUI', input => {
     ['"CONTACT US"', JSON.stringify(brand)], ['"Contact Us"', JSON.stringify(brand)],
     ['"LAX"', '"UI"'], ['"SYD"', '"UX"'], ['"NYC"', '"UX"'], ['"AMS"', '"ART"'],
     ['"Los Angeles"', '"User Interface"'], ['"New York City"', '"User Experience"'], ['"Amsterdam"', '"Art"'],
-    ['"Privacy Notice"', '"Source Code"'], ['"Newsletter Signup"', '"Design Experiments"'], ['"Careers"', '"GitHub Profile"'],
+    ['"Privacy Notice"', '"Telegram"'], ['"Newsletter Signup"', '"WhatsApp"'], ['"Careers"', '"MAX"'],
     ['"HELLO@ACTIVETHEORY.NET"', '"CONTACTS COMING SOON"'], ['"Email us at hello@activetheory.net"', '"MAX · WHATSAPP · TELEGRAM — CONTACTS COMING SOON"'],
     ['"mailto:hello@activetheory.net"', JSON.stringify(github)],
     ['"https://mailchi.mp/activetheory/newsletter"', JSON.stringify(github)],
     ['"https://activetheory.notion.site/privacy"', JSON.stringify(github)],
-    ['"https://jobs.lever.co/activetheory"', '"https://github.com/Snychng"'],
+    ['"https://jobs.lever.co/activetheory"', JSON.stringify(github)],
     ['"https://www.instagram.com/activetheory"', JSON.stringify(github)],
     ['"https://www.linkedin.com/company/active-theory/"', JSON.stringify(github)],
     ['"https://twitter.com/active_theory"', '"https://github.com/Snychng"'],
-    ['"Instagram"', '"GitHub repository"'], ['"Linked in"', '"Design experiments"'], ['"Twitter"', '"GitHub profile"'],
+    ['"Instagram"', '"Telegram"'], ['"Linked in"', '"WhatsApp"'], ['"Twitter"', '"MAX"'],
     ['assets/images/ui/ig.png', 'assets/daily/github.png'], ['assets/images/ui/in.png', 'assets/daily/monogram.png'], ['assets/images/ui/tw.png', 'assets/daily/github.png']
   ];
   for (const [a, b] of entries) out = replace(out, a, b, `联系内容 ${a}`);
