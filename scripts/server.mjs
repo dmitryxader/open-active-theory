@@ -94,6 +94,9 @@ const cloudflareDatabase = process.env.CLOUDFLARE_D1_DATABASE_ID || '';
 const cloudflareKV = process.env.CLOUDFLARE_KV_NAMESPACE_ID || '';
 const hasRemoteContent = !!(cloudflareAccount && cloudflareToken && cloudflareDatabase);
 const hasRemoteUploads = !!(cloudflareAccount && cloudflareToken && cloudflareKV);
+if (process.env.WEBCRAFT_REQUIRE_REMOTE_STORAGE === 'true' && (!hasRemoteContent || !hasRemoteUploads)) {
+  throw new Error('Для этого хостинга обязательны CLOUDFLARE_API_TOKEN, D1 и KV: локальная файловая система не постоянная');
+}
 const cloudflareApi = path => `https://api.cloudflare.com/client/v4/accounts/${cloudflareAccount}${path}`;
 let contentCache = null, contentCacheAt = 0;
 async function cloudflareFetch(pathname, options = {}) {
@@ -283,7 +286,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   try {
     const pathname = decodeURIComponent(new URL('http://localhost' + req.url).pathname).replace(/^\/+/, '/');
-    if (pathname === '/__health') return json(res, { ok: true, missing: [...missing.entries()].map(([path, count]) => ({ path, count })) });
+    if (pathname === '/__health') return json(res, { ok: true, storage: { content: hasRemoteContent ? 'cloudflare-d1' : 'local', uploads: hasRemoteUploads ? 'cloudflare-kv' : 'local' }, missing: [...missing.entries()].map(([path, count]) => ({ path, count })) });
     if (pathname === '/admin' || pathname.startsWith('/admin/')) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     if (pathname.startsWith('/api/admin/')) return await adminApi(req, res, pathname);
     if (pathname === '/remote/cms/projects-dev.json' || pathname === '/remote/cms/projects-latest.json') return json(res, (await readSiteContent()).studies);
