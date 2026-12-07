@@ -86,7 +86,7 @@ await adaptModule('ContactUI', input => {
     ['"https://www.linkedin.com/company/active-theory/"', JSON.stringify('https://webcraft.invalid/whatsapp')],
     ['"https://twitter.com/active_theory"', JSON.stringify('https://webcraft.invalid/max')],
     ['"Instagram"', '"Telegram"'], ['"Linked in"', '"WhatsApp"'], ['"Twitter"', '"MAX"'],
-    ['assets/images/ui/ig.png', 'assets/daily/github.png'], ['assets/images/ui/in.png', 'assets/daily/monogram.png'], ['assets/images/ui/tw.png', 'assets/daily/github.png']
+    ['assets/images/ui/ig.png', 'assets/daily/telegram.png'], ['assets/images/ui/in.png', 'assets/daily/whatsapp.png'], ['assets/images/ui/tw.png', 'assets/daily/max.png']
   ];
   for (const [a, b] of entries) out = replace(out, a, b, `联系内容 ${a}`);
   return out;
@@ -189,6 +189,12 @@ const wordmark = await fs.readFile(path.join(root, 'src/assets/wordmark.svg'));
 await write('assets/daily/wordmark.png', await sharp(Buffer.from(wordmark)).png().toBuffer());
 const githubSVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="white" d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.1c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.75.08-.73.08-.73 1.21.09 1.85 1.25 1.85 1.25 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.94 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.54 11.54 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.64-5.48 5.94.43.37.82 1.1.82 2.22v3.16c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>';
 await write('assets/daily/github.png', await sharp(Buffer.from(githubSVG)).resize(128, 128).png().toBuffer());
+const telegramSVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#229ED9"/><path fill="#fff" d="M48 17 42 47c-.5 2-1.7 2.5-3.5 1.4l-9.7-7.2-4.7 4.5c-.5.5-.9.9-1.9.9l.7-9.9 18-16.3c.8-.7-.2-1.1-1.2-.4L17.4 34.8l-9.5-3c-2.1-.7-2.1-2.1.5-3.1l37-14.2c1.7-.6 3.2.4 2.6 3.5Z"/></svg>';
+const whatsappSVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#25D366"/><path fill="#fff" d="M32 13a18 18 0 0 0-15.5 27.2L14 51l11-2.9A18 18 0 1 0 32 13Zm0 32a14 14 0 0 1-7.1-1.9l-.8-.5-6.5 1.7 1.7-6.3-.5-.8A14 14 0 1 1 32 45Zm7.7-10.5c-.4-.2-2.4-1.2-2.8-1.3-.4-.1-.7-.2-1 .2-.3.4-1.1 1.3-1.4 1.6-.3.3-.5.4-.9.1-.4-.2-1.7-.6-3.2-2-1.2-1-2-2.3-2.2-2.7-.2-.4 0-.6.2-.8l.7-.8c.2-.3.3-.5.4-.8.1-.3 0-.6 0-.8l-1.3-3.1c-.3-.8-.7-.7-1-.7h-.8c-.3 0-.8.1-1.2.6-.4.4-1.6 1.5-1.6 3.7s1.6 4.3 1.8 4.6c.2.3 3.2 4.9 7.7 6.8 1.1.5 2 .7 2.7.9 1.1.3 2.1.3 2.9.2.9-.1 2.4-1 2.8-2 .3-1 .3-1.8.2-2-.1-.2-.4-.3-.8-.5Z"/></svg>';
+const maxSVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#161616" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><text x="32" y="39" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="1">MAX</text></svg>';
+await write('assets/daily/telegram.png', await sharp(Buffer.from(telegramSVG)).resize(128, 128).png().toBuffer());
+await write('assets/daily/whatsapp.png', await sharp(Buffer.from(whatsappSVG)).resize(128, 128).png().toBuffer());
+await write('assets/daily/max.png', await sharp(Buffer.from(maxSVG)).resize(128, 128).png().toBuffer());
 for (const size of [16, 32, 180]) {
   const image = await sharp(Buffer.from(svg)).extract({ left: 100, top: 0, width: 200, height: 200 }).resize(size, size).png().toBuffer();
   await write(`assets/meta/${size === 180 ? 'apple-touch-icon' : `favicon-${size}x${size}`}.png`, image);
