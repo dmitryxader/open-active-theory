@@ -64,5 +64,38 @@ const { id } = await post('createThread');
 await post('createMessage', { threadId: id, content: 'Brand Experience' });
 assert.equal((await post('createRun', { threadId: id } )).slug, 'brand-experience');
 assert.ok((await post('listMessage', { threadId: id })).text.length > 30);
+
+// Проверка панели администратора и защищённого API; тестовые изменения откатываются.
+const adminToken = process.env.WEBCRAFT_ADMIN_TOKEN;
+assert.ok(adminToken && adminToken.length >= 24, 'test token is required');
+const adminPage = await fetch(base + '/admin/');
+assert.equal(adminPage.status, 200);
+assert.match(await adminPage.text(), /Панель управления/);
+const unauthorized = await fetch(base + '/api/admin/content');
+assert.equal(unauthorized.status, 401);
+const adminHeaders = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken };
+const adminRead = await fetch(base + '/api/admin/content', { headers: adminHeaders });
+assert.equal(adminRead.status, 200);
+const originalContent = await adminRead.json();
+const testContent = structuredClone(originalContent);
+testContent.slogan += ' TEST';
+testContent.contacts.telegram = 'https://t.me/webcraft_test';
+try {
+  const saved = await fetch(base + '/api/admin/content', { method: 'PUT', headers: adminHeaders, body: JSON.stringify(testContent) });
+  assert.equal(saved.status, 200);
+  assert.equal((await fetch(base + '/remote/cms/projects-dev.json').then(r => r.json())).length, originalContent.studies.length);
+  assert.ok(JSON.stringify(await fetch(base + '/remote/cms/contact-dev.json').then(r => r.json())).includes('https://t.me/webcraft_test'));
+  assert.ok((await fetch(base + '/').then(r => r.text())).includes('TEST'));
+  assert.ok((await fetch(base + '/assets/data/uil.1780406240914.json').then(r => r.json())).INPUT_Element_20_CleanRoom_text3d_text.includes(originalContent.services[0].toUpperCase()));
+  assert.ok((await fetch(base + '/assets/js/app.1780406240914.js').then(r => r.text())).includes('https://t.me/webcraft_test'));
+} finally {
+  const restored = await fetch(base + '/api/admin/content', { method: 'PUT', headers: adminHeaders, body: JSON.stringify(originalContent) });
+  assert.equal(restored.status, 200);
+}
+const upload = await fetch(base + '/api/admin/upload', { method: 'POST', headers: adminHeaders, body: JSON.stringify({ name: 'test.png', data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=' }) });
+assert.equal(upload.status, 200);
+const uploaded = await upload.json();
+assert.match(uploaded.url, /^\\/uploads\\/[a-f0-9-]+\\.png$/);
+assert.equal((await fetch(base + uploaded.url)).status, 200);
 await fs.writeFile(path.join(root, '.artifacts/static-verification.json'), JSON.stringify({ passed: true, preservedModules: report.preservedModules.length, preservedUILFields: preservedFields, replacedContentFields: allowed.size, shadersIdentical: true, projectMedia: 14, services: ['deep-link', 'geometry', 'shader-readback', 'worker-range', 'local-search'] }, null, 2));
 console.log(`通过：${report.preservedModules.length} 个原版模块、${preservedFields} 项原版参数、GLSL 回读、14 项媒体、深链接、worker 资源与本地检索。`);
