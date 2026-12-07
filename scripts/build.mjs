@@ -4,8 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { ExtrudeGeometry, Vector3 } from 'three';
-import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { Shape, ExtrudeGeometry, Vector3 } from 'three';
 import opentype from 'three/addons/libs/opentype.module.js';
 import sharp from 'sharp';
 import { brand, slogan, github, contacts, services, studies } from '../src/content.mjs';
@@ -199,10 +198,16 @@ await write('assets/meta/safari-pinned-tab.svg', svg);
 
 // 从 WEBCRAFT 的 W 字形生成新模型；各场景位置、旋转、比例、材质和响应函数不变。
 const monogramGlyph = font.getPath('W', 0, 0, 160);
-const monogramSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 180"><path fill="#fff" d="${monogramGlyph.toPathData(3)}"/></svg>`;
-const monogramPaths = SVGLoader.parse(monogramSVG).paths;
-const shapes = monogramPaths.flatMap(path => SVGLoader.createShapes(path));
-assert.ok(shapes.length, 'WEBCRAFT W monogram glyph could not be converted to geometry');
+const shape = new Shape();
+for (const command of monogramGlyph.commands) {
+  if (command.type === 'M') shape.moveTo(command.x, command.y);
+  else if (command.type === 'L') shape.lineTo(command.x, command.y);
+  else if (command.type === 'C') shape.bezierCurveTo(command.x1, command.y1, command.x2, command.y2, command.x, command.y);
+  else if (command.type === 'Q') shape.quadraticCurveTo(command.x1, command.y1, command.x, command.y);
+  else if (command.type === 'Z') shape.closePath();
+}
+const shapes = [shape];
+assert.ok(monogramGlyph.commands.some(command => command.type === 'Z'), 'WEBCRAFT W monogram contour is not closed');
 const base = new ExtrudeGeometry(shapes, { depth: .3, steps: 1, bevelEnabled: true, bevelThickness: .035, bevelSize: .018, bevelSegments: 5, curveSegments: 48 });
 base.computeBoundingBox();
 const center = base.boundingBox.getCenter(new Vector3()), size = base.boundingBox.getSize(new Vector3());
