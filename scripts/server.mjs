@@ -150,7 +150,7 @@ async function writeSiteContent(data) {
   }
   await fsp.mkdir(path.dirname(contentFile), { recursive: true });
   const temp = contentFile + '.tmp';
-  await fsp.writeFile(temp, serialized + '\\n', { mode: 0o600 });
+  await fsp.writeFile(temp, serialized + '\n', { mode: 0o600 });
   await fsp.rename(temp, contentFile);
 }
 async function storeUpload(filename, bytes, mimeType) {
@@ -481,4 +481,11 @@ wss.on('connection', (socket, request) => {
   socket.on('close', () => leave(socket));
   socket.on('error', () => leave(socket));
 });
-server.listen(port, '0.0.0.0', () => console.log(`WEBCRAFT · сайт：http://localhost:${server.address().port}`));
+async function startServer() {
+  if (process.env.WEBCRAFT_REQUIRE_REMOTE_STORAGE === 'true') {
+    await d1Query('SELECT 1 AS storage_ready');
+    await cloudflareFetch(`/storage/kv/namespaces/${cloudflareKV}/keys?limit=1`);
+  }
+  server.listen(port, '0.0.0.0', () => console.log(`WEBCRAFT · сайт：http://localhost:${server.address().port}`));
+}
+startServer().catch(error => { console.error('WEBCRAFT startup failed:', error.message); process.exitCode = 1; });
