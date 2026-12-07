@@ -71,6 +71,7 @@ function allowed(req,expected) {
 function rateAllowed(req) {
   const ip=req.headers.get("CF-Connecting-IP")||"unknown", now=Date.now();
   for(const [key,item] of failures) if(now-item.start>60000) failures.delete(key);
+  if(!failures.has(ip)&&failures.size>=5000) failures.delete(failures.keys().next().value);
   let item=failures.get(ip);
   if(!item||now-item.start>60000) { failures.set(ip,{start:now,count:1}); return true; }
   if(item.count>=20) return false;
@@ -84,7 +85,9 @@ async function admin(request,env,url) {
   failures.delete(request.headers.get("CF-Connecting-IP")||"unknown");
   if(url.pathname==="/api/admin/content"&&request.method==="GET") return response(await getContent(env));
   if(url.pathname==="/api/admin/content"&&request.method==="PUT") {
-    let raw; try { raw=await request.json(); } catch { return response({error:"Некорректный JSON"},400); }
+    const body=await request.text();
+    if(body.length>512*1024) return response({error:"Размер данных сайта превышает 512 КБ"},413);
+    let raw; try { raw=JSON.parse(body); } catch { return response({error:"Некорректный JSON"},400); }
     let data; try { data=validateContent(raw); } catch(e) { return response({error:e.message},400); }
     await env.DB.prepare("INSERT OR REPLACE INTO site_content (id,content_json,updated_at) VALUES (1,?,?)").bind(JSON.stringify(data),new Date().toISOString()).run();
     return response({ok:true,savedAt:new Date().toISOString()});
@@ -214,6 +217,7 @@ function websocket(request) {
     if(++count>1200){server.close(1008,"Rate limit exceeded");return;}
     if(event.data==="ping"){server.send("pong");return;}
     if(typeof event.data!=="string") return;
+    if(event.data.length>64*1024){server.close(1009,"Message too large");return;}
     try {
       if(event.data.startsWith("binary:")){if(server._room)for(const m of server._room.members)if(m.readyState===1)m.send(event.data.slice(7));return;}
       const d=JSON.parse(event.data),e=d._evt;
