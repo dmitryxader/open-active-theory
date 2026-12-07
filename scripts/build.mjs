@@ -4,7 +4,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { Shape, Path, ExtrudeGeometry, Vector3 } from 'three';
+import { ExtrudeGeometry, Vector3 } from 'three';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import opentype from 'three/addons/libs/opentype.module.js';
 import sharp from 'sharp';
 import { brand, slogan, github, contacts, services, studies } from '../src/content.mjs';
@@ -181,7 +182,7 @@ for (const study of studies) {
 await write('assets/daily/hero.jpg', await fs.readFile(path.join(originals, 'hero.jpg')));
 const fontBytes = await fs.readFile(path.join(root, 'src/assets/bodoni-moda-italic.ttf'));
 const font = opentype.parse(fontBytes.buffer.slice(fontBytes.byteOffset, fontBytes.byteOffset + fontBytes.byteLength));
-const glyph = font.getPath('D', 0, 0, 130), box = glyph.getBoundingBox();
+const glyph = font.getPath('W', 0, 0, 130), box = glyph.getBoundingBox();
 const dPath = glyph.toPathData(3);
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect width="400" height="200" fill="black"/><path fill="white" transform="translate(${200 - (box.x1 + box.x2) / 2},${100 - (box.y1 + box.y2) / 2})" d="${dPath}"/></svg>`;
 await write('assets/daily/monogram.png', await sharp(Buffer.from(svg)).png().toBuffer());
@@ -196,13 +197,12 @@ for (const size of [16, 32, 180]) {
 await write('assets/meta/manifest.json', JSON.stringify({ name: brand, short_name: brand, start_url: '/', display: 'standalone', background_color: '#000', theme_color: '#000' }));
 await write('assets/meta/safari-pinned-tab.svg', svg);
 
-// 只替换模型顶点；各场景位置、旋转、比例、材质和响应函数不变。
-const polygons = JSON.parse(await fs.readFile(path.join(root, 'src/assets/monogram-shape.json'), 'utf8'));
-const shapes = polygons.map(([outer, ...holes]) => {
-  const shape = new Shape(outer.map(([x, y]) => ({ x, y })));
-  shape.holes = holes.map(hole => new Path(hole.map(([x, y]) => ({ x, y }))));
-  return shape;
-});
+// 从 WEBCRAFT 的 W 字形生成新模型；各场景位置、旋转、比例、材质和响应函数不变。
+const monogramGlyph = font.getPath('W', 0, 0, 160);
+const monogramSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 180"><path fill="#fff" d="${monogramGlyph.toPathData(3)}"/></svg>`;
+const monogramPaths = SVGLoader.parse(monogramSVG).paths;
+const shapes = monogramPaths.flatMap(path => SVGLoader.createShapes(path));
+assert.ok(shapes.length, 'WEBCRAFT W monogram glyph could not be converted to geometry');
 const base = new ExtrudeGeometry(shapes, { depth: .3, steps: 1, bevelEnabled: true, bevelThickness: .035, bevelSize: .018, bevelSegments: 5, curveSegments: 48 });
 base.computeBoundingBox();
 const center = base.boundingBox.getCenter(new Vector3()), size = base.boundingBox.getSize(new Vector3());
