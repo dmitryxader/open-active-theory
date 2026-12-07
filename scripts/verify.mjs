@@ -10,7 +10,7 @@ const output = path.join(root, '.artifacts');
 const base = process.env.PREVIEW_URL || 'http://localhost:4199';
 await fs.mkdir(path.join(output, 'screenshots'), { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
-const report = { date: '2026-10-03', browser: browser.version(), cases: [], errors: [] };
+const report = { date: new Date().toISOString().slice(0, 10), browser: browser.version(), cases: [], errors: [] };
 const probe = await browser.newPage();
 report.graphics = await probe.evaluate(() => {
   const gl = document.createElement('canvas').getContext('webgl2');
