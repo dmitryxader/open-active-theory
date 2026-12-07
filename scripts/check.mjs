@@ -155,6 +155,39 @@ assert.equal(allowedSocket.opened, true);
 assert.equal(allowedSocket.code, 1000);
 const blockedSocket = await websocketClose('https://attacker.example');
 assert.equal(blockedSocket.code, 1008);
+
+// Exercise the two-peer room handshake and broadcast path used by synchronized sessions.
+const connectSocket = () => new Promise((resolve, reject) => {
+  const socket = new WebSocket(base.replace(/^http/, 'ws') + '/ws', { headers: { Origin: base } });
+  const timeout = setTimeout(() => { socket.terminate(); reject(new Error('WebSocket open timed out')); }, 5000);
+  socket.once('open', () => { clearTimeout(timeout); resolve(socket); });
+  socket.once('error', error => { clearTimeout(timeout); reject(error); });
+});
+const waitEvent = (socket, event) => new Promise((resolve, reject) => {
+  const timeout = setTimeout(() => { socket.off('message', onMessage); reject(new Error('WebSocket event timed out: ' + event)); }, 5000);
+  const onMessage = buffer => {
+    let message; try { message = JSON.parse(buffer.toString()); } catch { return; }
+    if (message._evt !== event) return;
+    clearTimeout(timeout); socket.off('message', onMessage); resolve(message);
+  };
+  socket.on('message', onMessage);
+});
+const peerA = await connectSocket(), peerB = await connectSocket();
+try {
+  peerA.send(JSON.stringify({ _evt: 'findAny', type: 'webcraft-check' }));
+  peerB.send(JSON.stringify({ _evt: 'findAny', type: 'webcraft-check' }));
+  const [roomA, roomB] = await Promise.all([waitEvent(peerA, 'findAny_response'), waitEvent(peerB, 'findAny_response')]);
+  assert.equal(roomA.id, roomB.id);
+  peerA.send(JSON.stringify({ _evt: 'join', id: roomA.id, user: { label: 'A' } }));
+  peerB.send(JSON.stringify({ _evt: 'join', id: roomA.id, user: { label: 'B' } }));
+  const [joinedA, joinedB] = await Promise.all([waitEvent(peerA, 'join_response'), waitEvent(peerB, 'join_response')]);
+  assert.equal(joinedA.success, true); assert.equal(joinedB.success, true);
+  peerA.send(JSON.stringify({ _evt: 'broadcast', value: 'webcraft-sync-check' }));
+  const broadcast = await waitEvent(peerB, 'broadcast');
+  assert.equal(broadcast.value, 'webcraft-sync-check');
+} finally {
+  peerA.close(); peerB.close();
+}
 for (let i = 0; i < 20; i++) {
   const failed = await fetch(base + '/api/admin/content', { headers: { Authorization: 'Bearer invalid-token' } });
   assert.equal(failed.status, 401);
