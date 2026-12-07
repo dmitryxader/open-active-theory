@@ -1,4 +1,4 @@
-const CDN = "https://cdn.jsdelivr.net/gh/dmitryxader/open-active-theory@b0fd4d9cbeb0dc3d0c058d81f928ecad79ffc6c8/public";
+const CDN = "https://cdn.jsdelivr.net/gh/dmitryxader/open-active-theory@0b1be85428c866b546289e02ec27b32c1f402309/public";
 const sessions = new Map();
 const rooms = new Map();
 const failures = new Map();
