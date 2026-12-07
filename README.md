@@ -6,8 +6,8 @@
 <p>Сайты любой сложности. Дизайн, разработка и цифровые решения.</p>
 
 <p>
-  <a href="https://github.com/dmitryxader/open-active-theory/actions/workflows/check.yml"><img src="https://github.com/dmitryxader/open-active-theory/actions/workflows/check.yml/badge.svg?branch=main" alt="Website checks"></a>
-  <img src="https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&amp;logoColor=white" alt="Node.js 20 or newer">
+  <a href="https://github.com/dmitryxader/open-active-theory/actions/workflows/check.yml"><img src="https://github.com/dmitryxader/open-active-theory/actions/workflows/check.yml/badge.svg?branch=feat%2F20261207%2Fwebcraft-brand-adaptation" alt="Website checks"></a>
+  <img src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&amp;logoColor=white" alt="Node.js 20 or newer">
   <img src="https://img.shields.io/badge/Rendering-WebGL%20%2F%20GLSL-111111" alt="WebGL and GLSL rendering">
 </p>
 
