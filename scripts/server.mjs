@@ -140,7 +140,10 @@ function validateSiteContent(data) {
 const authFailures = new Map();
 function recordAuthFailure(req) {
   const now = Date.now(), key = req.socket.remoteAddress || 'unknown';
-  if (authFailures.size > 5000) for (const [ip, entry] of authFailures) if (now - entry.startedAt > 60_000) authFailures.delete(ip);
+  if (authFailures.size >= 5000) {
+    for (const [ip, entry] of authFailures) if (now - entry.startedAt > 60_000) authFailures.delete(ip);
+    if (authFailures.size >= 5000) authFailures.delete(authFailures.keys().next().value);
+  }
   const entry = authFailures.get(key);
   if (!entry || now - entry.startedAt >= 60_000) { authFailures.set(key, { startedAt: now, count: 1 }); return true; }
   if (entry.count >= 20) return false;
