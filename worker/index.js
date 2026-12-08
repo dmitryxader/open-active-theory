@@ -157,7 +157,17 @@ async function dynamic(request,env,url) {
   }
   if(p==="/assets/js/app.1780406240914.js") {
     const file=await staticAsset(request,p); if(!file.ok) return file;
-    let script=await file.text(); const c=content.contacts;
+    let script=await file.text();
+    const loaderFixes=[
+      ['let timeout=Timer.create(timedOut,AssetLoader.TIMEOUT,path);','let settled=false,timeout=Timer.create(timedOut,AssetLoader.TIMEOUT,path);'],
+      ['function loaded(){timeout&&clearTimeout(timeout),increment(),_assets.length&&loadAsset()}','function loaded(){if(settled)return;settled=true;timeout&&clearTimeout(timeout),increment(),_assets.length&&loadAsset()}'],
+      ['function timedOut(path){console.warn("Asset timed out",path)}','function timedOut(path){console.warn("Asset timed out",path);loaded()}']
+    ];
+    for(const [before,after] of loaderFixes){
+      if(!script.includes(before)) return new Response("Не удалось применить исправление загрузчика: исходный код изменился.",{status:502});
+      script=script.replace(before,after);
+    }
+    const c=content.contacts;
     const summary=[["MAX",c.max],["WHATSAPP",c.whatsapp],["TELEGRAM",c.telegram],["EMAIL",c.email]].filter(x=>x[1]).map(x=>x[0]).join(" · ")||"CONTACTS COMING SOON";
     script=script.replaceAll(jsonSafe("CONTACTS COMING SOON"),jsonSafe(summary)).replaceAll(jsonSafe("MAX · WHATSAPP · TELEGRAM — CONTACTS COMING SOON"),jsonSafe(summary));
     const defaults={brand:"WEBCRAFT",slogan:"Сайты любой сложности. Дизайн, разработка и цифровые решения."};
