@@ -205,7 +205,7 @@ async function staticAsset(request,path) {
   }
   if(!upstream) return new Response("Не удалось получить статический файл с CDN или GitHub. Повторите запрос позже.",{status:502,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
   const out=new Headers(upstream.headers); secureHeaders(out);
-  out.set("cache-control",target.endsWith(".html")?"no-cache":"public, max-age=3600");
+  out.set("cache-control",target.endsWith(".html")?"no-cache":"public, max-age=31536000, immutable");
   if(target.startsWith("/admin")) out.set("X-Robots-Tag","noindex, nofollow");
   let body=upstream.body;
   if(target==="/index.html"&&upstream.ok) {
