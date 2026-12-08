@@ -207,7 +207,14 @@ async function staticAsset(request,path) {
   const out=new Headers(upstream.headers); secureHeaders(out);
   out.set("cache-control",target.endsWith(".html")?"no-cache":"public, max-age=3600");
   if(target.startsWith("/admin")) out.set("X-Robots-Tag","noindex, nofollow");
-  return new Response(upstream.body,{status:upstream.status,headers:out});
+  let body=upstream.body;
+  if(target==="/index.html"&&upstream.ok) {
+    const html=await upstream.text();
+    const marker="window._ENV_='production';";
+    if(!html.includes(marker)) return new Response("Не удалось подготовить ускоренную загрузку страницы.",{status:502});
+    body=html.replace(marker,marker+"window.HYDRA_ASSETS_CDN="+JSON.stringify(CDN+"/")+";");
+  }
+  return new Response(body,{status:upstream.status,headers:out});
 }
 async function uploadAsset(env,filename) {
   if(!/^[a-f0-9-]{36}\.(png|jpg|webp)$/.test(filename)) return response({error:"Forbidden"},403);
