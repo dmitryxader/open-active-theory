@@ -38,9 +38,9 @@ WEBCRAFT 是面向俄罗斯市场的网站开发工作室品牌。该仓库以�
 
 ## Развёртывание
 
-**Бесплатный вариант уже развёрнут:** [WEBCRAFT](https://webcraft-digital.workers.dev/) на Cloudflare Workers + D1. Админ-панель: [/admin/](https://webcraft-digital.workers.dev/admin/). Отдельный домен не нужен. Статические файлы отдаются через jsDelivr из публичного GitHub-репозитория; у текущей схемы есть ограничения по загрузкам и WebSocket-синхронизации. Подробности — в [инструкции по бесплатному размещению](docs/DEPLOYMENT.md).
+**Бесплатный вариант уже развёрнут:** [WEBCRAFT](https://webcraft.webcraft-digital.workers.dev/) на Cloudflare Workers + D1. Админ-панель: [/admin/](https://webcraft.webcraft-digital.workers.dev/admin/). Отдельный домен не нужен. Статические файлы отдаются через jsDelivr из публичного GitHub-репозитория; у текущей схемы есть ограничения по загрузкам и WebSocket-синхронизации. Подробности — в [инструкции по бесплатному размещению](docs/DEPLOYMENT.md).
 
-Для собственного сервера также подготовлены [Dockerfile](Dockerfile) и [Docker Compose](docker-compose.yml). Статический хостинг без серверной части не поддерживает админку, загрузки и WebSocket.
+Для собственного сервера также подготовлены [Dockerfile](Dockerfile) и [Docker Compose](docker-compose.yml). Статический хостинг без серверной части не поддерживает админку, загрузки, форму заявок и WebSocket.
 
 ## 快速开始
 
