@@ -383,7 +383,9 @@ export default {
         if(!base.ok) return base;
         let html=await base.text();
         html=html.replaceAll("WEBCRAFT",escapeHTML(content.brand)).replaceAll("Сайты любой сложности. Дизайн, разработка и цифровые решения.",escapeHTML(content.slogan));
-        html=html.replace("</body>",'<a href="/request/" aria-label="Оставить заявку" style="position:fixed;z-index:999999;right:22px;bottom:22px;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:8px;background:#d9ff65;color:#111;text-decoration:none;font:700 14px Arial,sans-serif;box-shadow:0 4px 24px #0008">Оставить заявку</a></body>');
+        const hint='<div aria-label="Как пользоваться сайтом" style="position:fixed;z-index:999998;left:22px;bottom:27px;max-width:340px;padding:10px 13px;border:1px solid #ffffff26;border-radius:8px;background:#080808b8;color:#ddd;font:12px/1.5 Arial,sans-serif;pointer-events:none">Прокрутка — разделы · Перетаскивание монограммы — вращение · Нажмите проект — подробности</div>';
+        const cta='<a href="/request/" aria-label="Оставить заявку" style="position:fixed;z-index:999999;right:22px;bottom:22px;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:8px;background:#d9ff65;color:#111;text-decoration:none;font:700 14px Arial,sans-serif;box-shadow:0 4px 24px #0008">Оставить заявку</a>';
+        html=html.replace("</body>",hint+cta+'<style>@media(max-width:600px){#webcraft-hint{left:12px;right:12px;bottom:78px;max-width:none}}</style></body>').replace('<div aria-label="Как пользоваться сайтом"','<div id="webcraft-hint" aria-label="Как пользоваться сайтом"');
         return new Response(html,{headers:secureHeaders(new Headers({"content-type":"text/html; charset=utf-8","cache-control":"no-store"}))});
       }
       return staticAsset(request,p);
