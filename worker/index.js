@@ -1,5 +1,5 @@
-const CDN = "https://cdn.jsdelivr.net/gh/dmitryxader/open-active-theory@fe915544ceca72f25f03b2b6e82659f44a29b537/public";
-const RAW = "https://raw.githubusercontent.com/dmitryxader/open-active-theory/fe915544ceca72f25f03b2b6e82659f44a29b537/public";
+const CDN = "https://cdn.jsdelivr.net/gh/dmitryxader/open-active-theory@cbc98d0933b5b44b2e61e4f7a3230d3e90990cf9/public";
+const RAW = "https://raw.githubusercontent.com/dmitryxader/open-active-theory/cbc98d0933b5b44b2e61e4f7a3230d3e90990cf9/public";
 const sessions = new Map();
 const rooms = new Map();
 const failures = new Map();
