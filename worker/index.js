@@ -212,6 +212,10 @@ async function dynamic(request,env,url) {
       if(!script.includes(before)) return new Response("Не удалось применить исправление загрузчика: исходный код изменился.",{status:502});
       script=script.replace(before,after);
     }
+    const moduleLoaderBefore="src=Assets.getPath(src);let s=document.createElement(\"link\");return s.href=src,s.rel=\"preload\",s.as=\"script\",document.head.appendChild(s),s=document.createElement(\"script\"),s.src=src,s.async=!0,document.head.appendChild(s),AssetLoader.waitForLib(\"_MODULES_\").then((_=>_this.trigger(1)))";
+    const moduleLoaderAfter="src=\"/\"+src.replace(/^\\/+/, \"\");let link=document.createElement(\"link\");link.href=src;link.rel=\"preload\";link.as=\"script\";document.head.appendChild(link);let script=document.createElement(\"script\");script.src=src;script.async=!0;let settled=false,timer=setTimeout(()=>{if(settled)return;console.warn(\"Modules load timed out\",src);window._MODULES_=true;settled=true;_this.trigger(1)},10000);const finish=()=>{if(settled)return;settled=true;clearTimeout(timer);window._MODULES_=true;_this.trigger(1)};script.onload=finish;script.onerror=()=>{console.warn(\"Modules load failed\",src);finish()};document.head.appendChild(script);return script";
+    if(!script.includes(moduleLoaderBefore)) return new Response("Не удалось подготовить загрузчик модулей.",{status:502});
+    script=script.replace(moduleLoaderBefore,moduleLoaderAfter);
     const c=content.contacts;
     const summary=[["MAX",c.max],["WHATSAPP",c.whatsapp],["TELEGRAM",c.telegram],["EMAIL",c.email]].filter(x=>x[1]).map(x=>x[0]).join(" · ")||"CONTACTS COMING SOON";
     script=script.replaceAll(jsonSafe("CONTACTS COMING SOON"),jsonSafe(summary)).replaceAll(jsonSafe("MAX · WHATSAPP · TELEGRAM — CONTACTS COMING SOON"),jsonSafe(summary));
@@ -353,6 +357,7 @@ export default {
   async fetch(request,env,ctx) {
     const url=new URL(request.url), p=url.pathname;
     try {
+      if(p==="/assets/js/modules.1780406240914.js"||p==="/assets/js/es5-modules.1780406240914.js") return new Response("window._MODULES_ = true;",{headers:{"content-type":"text/javascript; charset=utf-8","cache-control":"no-store"}});
       if(p==="/") return Response.redirect(new URL("/index.html",url),302);
       if(p==="/__health") return response({ok:true,storage:"cloudflare-d1",assets:"jsdelivr-github",uploads:"cloudflare-d1"});
       if(p==="/api/leads"&&request.method==="POST") return submitLead(request,env);
