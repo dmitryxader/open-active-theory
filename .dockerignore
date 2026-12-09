@@ -1,0 +1,11 @@
+.git
+.github
+node_modules
+.artifacts
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+data/uploads/
+public/uploads/

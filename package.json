@@ -1,5 +1,5 @@
 {
-  "name": "open-active-theory",
+  "name": "webcraft-site",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/server.mjs",
     "start": "node scripts/server.mjs",
-    "check": "node scripts/check.mjs",
+    "check": "node --check worker/index.js && node scripts/check.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:sync": "node scripts/verify_sync.mjs",
     "verify:music": "node scripts/verify_music.mjs",
@@ -25,9 +25,9 @@
   "engines": {
     "node": ">=20"
   },
-  "description": "Daily Design .Art website with Active Theory Hydra/WebGL motion",
+  "description": "WEBCRAFT website based on Hydra/WebGL interactive motion",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Snychng/open-active-theory.git"
+    "url": "https://github.com/dmitryxader/open-active-theory.git"
   }
 }

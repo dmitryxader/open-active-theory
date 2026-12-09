@@ -1,0 +1,9 @@
+name = "webcraft"
+main = "worker/index.js"
+compatibility_date = "2026-12-07"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "webcraft-content"
+database_id = "9684e631-2459-4df9-beb1-d06fbb29c840"

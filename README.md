@@ -1,13 +1,13 @@
 <div align="center">
 
-<h1>Open Active Theory</h1>
+<h1>WEBCRAFT</h1>
 
-<p><strong>Daily Design .Art · WebGL 互动叙事与光学设计实验</strong></p>
-<p>Explore the art of UI, one day at a time.</p>
+<p><strong>WEBCRAFT · Website design / Development / Digital experiences</strong></p>
+<p>Сайты любой сложности. Дизайн, разработка и цифровые решения.</p>
 
 <p>
-  <a href="https://github.com/Snychng/open-active-theory/actions/workflows/check.yml"><img src="https://github.com/Snychng/open-active-theory/actions/workflows/check.yml/badge.svg?branch=main" alt="Website checks"></a>
-  <img src="https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&amp;logoColor=white" alt="Node.js 20 or newer">
+  <a href="https://github.com/dmitryxader/open-active-theory/actions/workflows/check.yml"><img src="https://github.com/dmitryxader/open-active-theory/actions/workflows/check.yml/badge.svg?branch=feat%2F20261207%2Fwebcraft-brand-adaptation" alt="Website checks"></a>
+  <img src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&amp;logoColor=white" alt="Node.js 22">
   <img src="https://img.shields.io/badge/Rendering-WebGL%20%2F%20GLSL-111111" alt="WebGL and GLSL rendering">
 </p>
 
@@ -21,9 +21,9 @@
 
 </div>
 
-![Daily Design .Art 品牌场景：折射 D 模型与滚动转场](docs/images/brand-scene.png)
+![WEBCRAFT 品牌场景：折射品牌模型与滚动转场](docs/images/brand-scene.png)
 
-Open Active Theory 是一个可以独立克隆、构建和运行的 **Daily Design .Art 品牌网站**。项目基于 [Active Theory](https://activetheory.net/) 的公开 Hydra/WebGL 发布版，将品牌、模型、作品和媒体替换为自有 UI/UX 设计研究，同时保留原场景、镜头、粒子、流体、玻璃折射及交互机制。
+WEBCRAFT 是面向俄罗斯市场的网站开发工作室品牌。该仓库以公开的 Hydra/WebGL 实验项目为技术基础，逐步适配为 WEBCRAFT 展示网站。项目基于 [Active Theory](https://activetheory.net/) 的公开 Hydra/WebGL 发布版，将品牌、模型、作品和媒体替换为自有 UI/UX 设计研究，同时保留原场景、镜头、粒子、流体、玻璃折射及交互机制。
 
 源码、构建基线和运行资源均包含在仓库内。项目无需 API 密钥、在线 CMS 账户、相邻工作区或系统字体。
 
@@ -32,9 +32,15 @@ Open Active Theory 是一个可以独立克隆、构建和运行的 **Daily Desi
 - **六段连续场景**：Home、About、Work、TreeScene、CleanRoom、Footer，通过滚动驱动镜头和相邻场景转场。
 - **实时光学材质**：折射、色散、流体扰动、粒子、Bloom 与光芒共同构成 WebGL 画面。
 - **完整作品交互**：14 项 UI/UX 研究，支持作品墙、标签筛选、本地检索、详情展开、全屏图片与深链接。
-- **自有品牌几何**：由斜体 D 的字体轮廓构建真实三维模型，适配不同场景的尺寸与材质。
+- **自有品牌几何**：由字体轮廓构建 WEBCRAFT 的 W 三维模型，适配不同场景的尺寸与材质。
 - **可维护的内容适配层**：品牌与作品集中配置，构建时检查核心视觉模块、场景参数和 GLSL 基线。
 - **桌面与移动布局**：保留原响应式分支、触摸交互、音乐控件和双端房间同步协议。
+
+## Развёртывание
+
+**Бесплатный вариант уже развёрнут:** [WEBCRAFT](https://webcraft.webcraft-digital.workers.dev/) на Cloudflare Workers + D1. Админ-панель: [/admin/](https://webcraft.webcraft-digital.workers.dev/admin/). Отдельный домен не нужен. Статические файлы отдаются через jsDelivr из публичного GitHub-репозитория; у текущей схемы есть ограничения по загрузкам и WebSocket-синхронизации. Подробности — в [инструкции по бесплатному размещению](docs/DEPLOYMENT.md).
+
+Для собственного сервера также подготовлены [Dockerfile](Dockerfile) и [Docker Compose](docker-compose.yml). Статический хостинг без серверной части не поддерживает админку, загрузки, форму заявок и WebSocket.
 
 ## 快速开始
 
@@ -47,7 +53,7 @@ Open Active Theory 是一个可以独立克隆、构建和运行的 **Daily Desi
 ### 克隆并运行
 
 ```bash
-git clone https://github.com/Snychng/open-active-theory.git
+git clone https://github.com/dmitryxader/open-active-theory.git
 cd open-active-theory
 npm ci
 npm run build
@@ -68,11 +74,11 @@ PORT=4200 npm run dev
 
 ## 预览
 
-以下均为当前网站的实际运行截图，采集于 2026-10-03。桌面视口为 **1440 × 900**，移动端为 **390 × 844** 的浏览器模拟；静态截图展示场景外观，完整动画与交互请在本地体验。
+Ниже приведены исторические скриншоты исходной базовой версии от 2026-10-03, а не подтверждённый предпросмотр текущей сборки WEBCRAFT. Размеры исходных снимков: рабочий стол **1440 × 900**, мобильная эмуляция **390 × 844**. Их нельзя использовать для оценки готовности текущего брендинга, админ-панели или мобильной адаптации; новые скриншоты будут добавлены после успешной сборки и браузерной проверки.
 
-| 首屏 · D 模型与粒子 | 作品墙 · 螺旋布局与折射卡片 |
+| Исходная главная сцена (базовая версия) | Исходная галерея проектов (базовая версия) |
 | --- | --- |
-| <img src="docs/images/home.png" width="380" alt="首屏 D 模型、粒子与双螺旋"> | <img src="docs/images/work.png" width="380" alt="UI/UX 作品墙与玻璃卡片"> |
+| <img src="docs/images/home.png" width="380" alt="Исходная главная сцена до адаптации WEBCRAFT"> | <img src="docs/images/work.png" width="380" alt="Исходная галерея проектов"> |
 
 | 光学实验 · 六边形空间 | 作品详情 · 静态封面与内容 |
 | --- | --- |
@@ -96,8 +102,9 @@ PORT=4200 npm run dev
 | 网页运行时 | JavaScript、Hydra、GLUI | 场景生命周期、状态、相机、渲染调度、文字与交互 |
 | 实时渲染 | WebGL、GLSL | 光学材质、GPU 粒子、流体、离屏纹理和后期合成 |
 | 内容与配置 | ES Modules、UIL、JSON | 品牌、作品、场景配置及资源映射 |
-| 素材构建 | Three.js、opentype、Sharp | D 模型、字体轮廓、字标贴图与图标生成 |
-| 本地服务 | Node.js HTTP、ws | 资源读取、Range、深链接、作品查询与房间同步 |
+| 素材构建 | Three.js、opentype、Sharp | W 模型、字体轮廓、字标贴图与图标生成 |
+| Node.js 本地服务 | Node.js HTTP、ws | Локальный запуск, Range, глубокие ссылки, поиск и комнаты |
+| Бесплатный runtime | Cloudflare Workers、D1 | Публичный API, CMS, админка и хранение контента |
 | 工程验证 | Playwright、Node.js assert、GitHub Actions | 资源与参数核验、桌面/移动端交互和 CI |
 
 **Three.js 用于构建品牌几何；浏览器的场景渲染仍由 Hydra 完成。** opentype 使用 Three.js 附带的模块，具体依赖版本锁定在 `package-lock.json`。
@@ -117,8 +124,8 @@ flowchart LR
 
 | 场景 | 原 `vh` 配置 | 内容与视觉 |
 | --- | --- | --- |
-| Home | 4 | 可拖拽的 D、粒子与双螺旋 |
-| About | 1 | 品牌文字、slogan 与折射 D |
+| Home | 4 | 可拖拽的 W、粒子与双螺旋 |
+| About | 1 | брендовый текст, slogan и преломляющая W |
 | Work | 10 | 14 项研究、螺旋作品墙与详情 |
 | TreeScene | 2 | 品牌模型与粒子场景 |
 | CleanRoom | 1.2 | 六边形光学空间与实验内容 |
@@ -145,11 +152,11 @@ flowchart LR
 
 检查脚本逐字段比较配置：当前 **2578 项非内容 UIL 字段**保持原值，品牌、文字、模型与媒体字段单独记录。构建记录保存在 `.artifacts/adaptation-manifest.json`，方便追踪适配位置和资源指纹。
 
-### 4. 品牌 D 模型
+### 4. WEBCRAFT W 品牌模型
 
-三维 D 来自 `src/assets/monogram-shape.json` 中的轮廓与孔洞。构建使用 Three.js 的 `Shape`、`Path` 和 `ExtrudeGeometry` 完成挤出、倒角、居中与法线计算，再分别生成 Home、TreeScene 和粒子场景需要的几何。
+三维 W 由 Bodoni Moda 字体的 OpenType 字形轮廓生成。构建读取 W 的曲线指令，使用 Three.js 的 `Shape` 和 `ExtrudeGeometry` 完成挤出、倒角、居中与法线计算，再分别生成 Home、TreeScene 和粒子场景需要的几何。旧的 `src/assets/monogram-shape.json` 保留为参考输入，不再作为当前品牌模型。
 
-模型适配原几何的尺寸、深度与中心约定，外部位置、旋转、镜头、材质和交互继续沿用原配置。Bodoni Moda 字体用于 D 图像，预先保存的字标 SVG 消除了系统字体依赖。
+模型适配原几何的尺寸、深度与中心约定，外部位置、旋转、镜头、材质和交互继续沿用原配置。Шрифт Bodoni Moda используется для построения контура W，预先保存的字标 SVG 消除了系统字体依赖。
 
 ### 5. 静态封面与作品交互
 
@@ -174,10 +181,14 @@ flowchart LR
 ```text
 open-active-theory/
 ├── src/
-│   ├── content.mjs              # 品牌、slogan、链接与 14 项研究
+│   ├── content.mjs              # 从 data/site-content.json 读取内容
 │   └── assets/                  # 字体、轮廓、字标与封面输入
 ├── vendor/activetheory/          # 发布版基线、模块、UIL 与来源记录
+├── data/site-content.json       # 品牌、服务、联系方式与演示项目
 ├── public/                      # 网站生成物和必要运行资源
+│   └── admin/index.html         # 移动端管理面板
+├── worker/index.js              # Cloudflare Workers runtime
+├── wrangler.toml                # D1 binding и Workers config
 ├── scripts/
 │   ├── build.mjs                # 内容适配、几何与贴图构建
 │   ├── server.mjs               # HTTP、检索和 WebSocket
@@ -196,13 +207,15 @@ open-active-theory/
 
 | 需要修改的内容 | 编辑入口 |
 | --- | --- |
-| 品牌、slogan、GitHub、作品名称/描述/标签 | [src/content.mjs](src/content.mjs) |
+| 品牌、联系方式、服务和作品内容 | [data/site-content.json](data/site-content.json) 与 [管理面板说明](docs/ADMIN.md) |
 | 封面与背景图片 | [src/assets/covers/](src/assets/covers/) 及作品配置中的媒体映射 |
-| D 轮廓、字标、字体 | [src/assets/](src/assets/) |
+| W 字形、字标、字体 | [src/assets/](src/assets/) |
 | 内容适配与几何生成规则 | [scripts/build.mjs](scripts/build.mjs) |
 | 服务端查询和同步协议 | [scripts/server.mjs](scripts/server.mjs) |
 
-修改输入后执行：
+在线运行时可通过 `/admin/` 面板编辑品牌、联系方式、服务、项目和图片，无需改代码。生产部署需要 Node.js 服务、HTTPS、`WEBCRAFT_ADMIN_TOKEN` 和持久化磁盘；具体设置见 [docs/ADMIN.md](docs/ADMIN.md)。功能分支已配置 GitHub Actions（push / pull request / 手动触发）；поскольку это Fork, пользователь с правами владельца репозитория должен сначала включить workflows во вкладке Actions. Инструкция: [первый запуск CI](docs/DEPLOYMENT.md#первый-запуск-проверок-github-actions-в-fork).
+
+修改仓库中的默认内容后执行：
 
 ```bash
 npm run build
@@ -247,7 +260,7 @@ PREVIEW_URL=http://localhost:4200 npm run verify
 
 ### CI 与报告
 
-[GitHub Actions](https://github.com/Snychng/open-active-theory/actions/workflows/check.yml) 在 Ubuntu、Node.js 22 和 Playwright Chromium 上运行完整检查。CI 使用 Xvfb 与 Mesa 软件 OpenGL 提供 WebGL 上下文，保留原站对 SwiftShader 的设备检测。异步筛选和媒体淡入以实际完成状态等待，失败时上传诊断 JSON。
+[GitHub Actions](https://github.com/dmitryxader/open-active-theory/actions/workflows/check.yml) 在 Ubuntu、Node.js 22 和 Playwright Chromium 上运行完整检查。CI 使用 Xvfb 与 Mesa 软件 OpenGL 提供 WebGL 上下文，保留原站对 SwiftShader 的设备检测。异步筛选和媒体淡入以实际完成状态等待，失败时上传诊断 JSON。
 
 报告与运行截图位于 `.artifacts/`。完整检查包含浏览器和媒体检查；同步与音乐为单独的专项命令。工程检查、静态截图、真实手机操作和用户视觉验收分别记录，不能互相替代。
 
@@ -260,7 +273,7 @@ PREVIEW_URL=http://localhost:4200 npm run verify
 
 ## 贡献
 
-欢迎通过 [Issues](https://github.com/Snychng/open-active-theory/issues) 提交问题或改进建议。报告视觉/交互问题时，请提供浏览器、GPU、视口、复现步骤与相关截图；提交代码修改时说明行为变化并运行受影响的检查。
+欢迎通过 [Issues](https://github.com/dmitryxader/open-active-theory/issues) 提交问题或改进建议。报告视觉/交互问题时，请提供浏览器、GPU、视口、复现步骤与相关截图；提交代码修改时说明行为变化并运行受影响的检查。
 
 维护约定见 [AGENTS.md](AGENTS.md)，已有实现取舍见 [.agents/notes](.agents/notes/README.md)。新增素材需记录来源，敏感信息、账户文件和完整测试产物不进入仓库。
 
@@ -272,4 +285,4 @@ PREVIEW_URL=http://localhost:4200 npm run verify
 - 发布版来源、指纹与凭证移除记录：[vendor/activetheory/SOURCE.json](vendor/activetheory/SOURCE.json)。
 - Bodoni Moda 字体许可：[SIL Open Font License](src/assets/OFL.txt)。
 
-Daily Design .Art 品牌内容、D 几何、字标和封面适配由本项目提供。作品属于自有实验或概念研究。
+WEBCRAFT 品牌内容、W 几何、字标和封面适配由本项目提供。作品属于自有实验或概念研究。

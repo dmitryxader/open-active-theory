@@ -1,0 +1,314 @@
+{
+  "brand": "WEBCRAFT",
+  "slogan": "Сайты любой сложности. Дизайн, разработка и цифровые решения.",
+  "contacts": {
+    "max": "",
+    "whatsapp": "",
+    "telegram": "",
+    "email": ""
+  },
+  "services": [
+    "Разработка сайтов",
+    "Интернет-магазины",
+    "Лендинги",
+    "Корпоративные сайты",
+    "Дизайн и анимация",
+    "Поддержка и развитие"
+  ],
+  "studies": [
+    {
+      "id": "webcraft-concept-1",
+      "name": "Опыт бренда",
+      "slug": "brand-experience",
+      "description": "Концепт презентационного сайта бренда: выразительная типографика, динамичная композиция и интерактивные детали.",
+      "clientName": "Бренд и айдентика / концепт",
+      "completionDate": "2026-12-07T00:00:00.000Z",
+      "uiColor": "e9ae98",
+      "tags": "Бренд, Лендинг, Анимация",
+      "priority": 1,
+      "projectURL": "#contact",
+      "projectLogo": {
+        "url": "/assets/daily/wordmark.svg",
+        "width": 400,
+        "height": 200
+      },
+      "video": {
+        "url": "/assets/daily/study-optic-type.jpg",
+        "thumbnail": "/assets/daily/cover-dispersion.jpg"
+      }
+    },
+    {
+      "id": "webcraft-concept-2",
+      "name": "Недвижимость",
+      "slug": "real-estate",
+      "description": "Концепт сайта недвижимости с визуальной подачей объектов, удобной структурой каталога и акцентом на заявки.",
+      "clientName": "Недвижимость / концепт",
+      "completionDate": "2026-12-07T00:00:00.000Z",
+      "uiColor": "88a9d1",
+      "tags": "Недвижимость, Каталог, UX",
+      "priority": 2,
+      "projectURL": "#contact",
+      "projectLogo": {
+        "url": "/assets/daily/wordmark.svg",
+        "width": 400,
+        "height": 200
+      },
+      "video": {
+        "url": "/assets/daily/study-spatial-notes.jpg",
+        "thumbnail": "/assets/daily/cover-star-ring.jpg"
+      }
+    },
+    {
+      "id": "webcraft-concept-3",
+      "name": "Интернет-магазин",
+      "slug": "e-commerce",
+      "description": "Концепт интернет-магазина: продуктовая витрина, понятная навигация и сценарии покупки.",
+      "clientName": "Интернет-магазин / концепт",
+      "completionDate": "2026-12-07T00:00:00.000Z",
+      "uiColor": "d3c7b8",
+      "tags": "Торговля, Продукт, UI",
+      "priority": 3,
+      "projectURL": "#contact",
+      "projectLogo": {
+        "url": "/assets/daily/wordmark.svg",
+        "width": 400,
+        "height": 200
+      },
+      "video": {
+        "url": "/assets/daily/study-gallery.jpg",
+        "thumbnail": "/assets/daily/cover-gallery.jpg"
+      }
+    },
+    {
+      "id": "webcraft-concept-4",
+      "name": "Корпоративный сайт",
+      "slug": "corporate",
+      "description": "Концепт корпоративного сайта для презентации компании, направлений работы и преимуществ.",
+      "clientName": "Корпоративный сайт / концепт",
+      "completionDate": "2026-12-07T00:00:00.000Z",
+      "uiColor": "a3c4b1",
+      "tags": "Корпоративный, Бизнес, UX",
+      "priority": 4,
+      "projectURL": "#contact",
+      "projectLogo": {
+        "url": "/assets/daily/wordmark.svg",
+        "width": 400,
+        "height": 200
+      },
+      "video": {
+        "url": "/assets/daily/study-focus-field.jpg",
+        "thumbnail": "/assets/daily/cover-orbit.jpg"
+      }
+    },
+    {
+      "id": "webcraft-concept-5",
+      "name": "Запуск продукта",
+      "slug": "product-launch",
+      "description": "Концепт промостраницы продукта с последовательным раскрытием преимуществ и выразительной анимацией.",
+      "clientName": "Запуск продукта / концепт",
+      "completionDate": "2026-12-07T00:00:00.000Z",
+      "uiColor": "e5ab92",
+      "tags": "Продукт, Кампания, Анимация",
+      "priority": 5,
+      "projectURL": "#contact",
+      "projectLogo": {
+        "url": "/assets/daily/wordmark.svg",
+        "width": 400,
+        "height": 200
+      },
+      "video": {
+        "url": "/assets/daily/study-genesis.jpg",
+        "thumbnail": "/assets/daily/cover-slingshot.jpg"
+      }
+    },
+    {
+      "id": "webcraft-concept-6",
+      "name": "Креативное портфолио",
+      "slug": "creative-portfolio",
+      "description": "Концепт портфолио с акцентом на визуальные материалы, авторский стиль и удобное изучение работ.",
+      "clientName": "Креативное портфолио / концепт",
+      "completionDate": "2026-12-07T00:00:00.000Z",
+      "uiColor": "b4b5bc",
+      "tags": "Портфолио, Креатив, Анимация",
+      "priority": 6,
+      "projectURL": "#contact",
+      "projectLogo": {
+        "url": "/assets/daily/wordmark.svg",
+        "width": 400,
+        "height": 200
+      },
+      "video": {
+        "url": "/assets/daily/study-afterimage.jpg",
+        "thumbnail": "/assets/daily/cover-genesis.jpg"
+      }
+    },
+    {
+      "id": "webcraft-concept-7",
+      "name": "SaaS-платформа",
+      "slug": "saas-platform",
+      "description": "Концепт сайта цифрового сервиса: объяснение продукта, ключевые функции и ясные точки входа.",
+      "clientName": "SaaS-платформа / концепт",
+      "completionDate": "2026-12-07T00:00:00.000Z",
+      "uiColor": "d5b8ae",
+      "tags": "SaaS, Продукт, UI",
+      "priority": 7,
+      "projectURL": "#contact",
+      "projectLogo": {
+        "url": "/assets/daily/wordmark.svg",
+        "width": 400,
+        "height": 200
+      },
+      "video": {
+        "url": "/assets/daily/study-liquid-feedback.jpg",
+        "thumbnail": "/assets/daily/cover-dispersion.jpg"
+      }
+    },
+    {
+      "id": "webcraft-concept-8",
+      "name": "Архитектура",
+      "slug": "architecture",
+      "description": "Концепт сайта архитектурного бюро с крупной визуальной подачей проектов и лаконичной навигацией.",
+      "clientName": "Архитектурное бюро / концепт",
+      "completionDate": "2026-12-07T00:00:00.000Z",
+      "uiColor": "dca391",
+      "tags": "Архитектура, Портфолио, UI",
+      "priority": 8,
+      "projectURL": "#contact",
+      "projectLogo": {
+        "url": "/assets/daily/wordmark.svg",
+        "width": 400,
+        "height": 200
+      },
+      "video": {
+        "url": "/assets/daily/study-material-lab.jpg",
+        "thumbnail": "/assets/daily/cover-slingshot.jpg"
+      }
+    },
+    {
+      "id": "webcraft-concept-9",
+      "name": "Ресторан",
+      "slug": "restaurant",
+      "description": "Концепт сайта ресторана с меню, атмосферной презентацией и заметными контактными действиями.",
+      "clientName": "Ресторан / концепт",
+      "completionDate": "2026-12-07T00:00:00.000Z",
+      "uiColor": "b2c6b6",
+      "tags": "Ресторан, Локальный бизнес, UX",
+      "priority": 9,
+      "projectURL": "#contact",
+      "projectLogo": {
+        "url": "/assets/daily/wordmark.svg",
+        "width": 400,
+        "height": 200
+      },
+      "video": {
+        "url": "/assets/daily/study-light-studies.jpg",
+        "thumbnail": "/assets/daily/cover-orbit.jpg"
+      }
+    },
+    {
+      "id": "webcraft-concept-10",
+      "name": "Образование",
+      "slug": "education",
+      "description": "Концепт образовательного проекта: структура программ, полезный контент и удобный путь к записи.",
+      "clientName": "Образовательный проект / концепт",
+      "completionDate": "2026-12-07T00:00:00.000Z",
+      "uiColor": "c5becb",
+      "tags": "Образование, Контент, UX",
+      "priority": 10,
+      "projectURL": "#contact",
+      "projectLogo": {
+        "url": "/assets/daily/wordmark.svg",
+        "width": 400,
+        "height": 200
+      },
+      "video": {
+        "url": "/assets/daily/study-gesture-studies.jpg",
+        "thumbnail": "/assets/daily/cover-gallery.jpg"
+      }
+    },
+    {
+      "id": "webcraft-concept-11",
+      "name": "Автомобили",
+      "slug": "automotive",
+      "description": "Концепт сайта автомобильного бренда или дилера с выразительной презентацией моделей.",
+      "clientName": "Автомобильный сайт / концепт",
+      "completionDate": "2026-12-07T00:00:00.000Z",
+      "uiColor": "94adca",
+      "tags": "Авто, Каталог, Анимация",
+      "priority": 11,
+      "projectURL": "#contact",
+      "projectLogo": {
+        "url": "/assets/daily/wordmark.svg",
+        "width": 400,
+        "height": 200
+      },
+      "video": {
+        "url": "/assets/daily/study-glass-slingshot.jpg",
+        "thumbnail": "/assets/daily/cover-dispersion.jpg"
+      }
+    },
+    {
+      "id": "webcraft-concept-12",
+      "name": "Мобильное приложение",
+      "slug": "mobile-app",
+      "description": "Концепт промостраницы мобильного приложения с демонстрацией сценариев и преимуществ продукта.",
+      "clientName": "Мобильное приложение / концепт",
+      "completionDate": "2026-12-07T00:00:00.000Z",
+      "uiColor": "a7b7cb",
+      "tags": "Приложение, Продукт, Лендинг",
+      "priority": 12,
+      "projectURL": "#contact",
+      "projectLogo": {
+        "url": "/assets/daily/wordmark.svg",
+        "width": 400,
+        "height": 200
+      },
+      "video": {
+        "url": "/assets/daily/study-dispersion.jpg",
+        "thumbnail": "/assets/daily/cover-star-ring.jpg"
+      }
+    },
+    {
+      "id": "webcraft-concept-13",
+      "name": "Мероприятие",
+      "slug": "event",
+      "description": "Концепт сайта мероприятия с программой, информацией для участников и регистрационным сценарием.",
+      "clientName": "Мероприятие / концепт",
+      "completionDate": "2026-12-07T00:00:00.000Z",
+      "uiColor": "e7b49f",
+      "tags": "Событие, Кампания, Интерактив",
+      "priority": 13,
+      "projectURL": "#contact",
+      "projectLogo": {
+        "url": "/assets/daily/wordmark.svg",
+        "width": 400,
+        "height": 200
+      },
+      "video": {
+        "url": "/assets/daily/study-star-ring.jpg",
+        "thumbnail": "/assets/daily/cover-slingshot.jpg"
+      }
+    },
+    {
+      "id": "webcraft-concept-14",
+      "name": "Цифровой сервис",
+      "slug": "digital-service",
+      "description": "Концепт сайта услуги с понятным описанием предложения, этапов работы и формы обращения.",
+      "clientName": "Цифровая услуга / концепт",
+      "completionDate": "2026-12-07T00:00:00.000Z",
+      "uiColor": "c6c1be",
+      "tags": "Услуга, Бизнес, UI",
+      "priority": 14,
+      "projectURL": "#contact",
+      "projectLogo": {
+        "url": "/assets/daily/wordmark.svg",
+        "width": 400,
+        "height": 200
+      },
+      "video": {
+        "url": "/assets/daily/study-orbit.jpg",
+        "thumbnail": "/assets/daily/cover-genesis.jpg"
+      }
+    }
+  ]
+}

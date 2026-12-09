@@ -10,7 +10,7 @@ const output = path.join(root, '.artifacts');
 const base = process.env.PREVIEW_URL || 'http://localhost:4199';
 await fs.mkdir(path.join(output, 'screenshots'), { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
-const report = { date: '2026-10-03', browser: browser.version(), cases: [], errors: [] };
+const report = { date: new Date().toISOString().slice(0, 10), browser: browser.version(), cases: [], errors: [] };
 const probe = await browser.newPage();
 report.graphics = await probe.evaluate(() => {
   const gl = document.createElement('canvas').getContext('webgl2');
@@ -114,10 +114,10 @@ async function inspect(mobile) {
       });
       const tags = await page.evaluate(() => CMSData.workPages.toJSON().map(p => p.tags));
       assert.ok(tags.length && tags.every(tag => tag.includes('motion'))); item.interactions.filter = { tag: 'motion', count: tags.length };
-      const input = page.locator('.ChatDOM textarea').first(); await input.fill('Dispersion'); await input.press('Enter');
-      await page.waitForFunction(() => AppState.get('Work/project')?.perma === 'dispersion', null, { timeout: 15000 });
+      const input = page.locator('.ChatDOM textarea').first(); await input.fill('Brand Experience'); await input.press('Enter');
+      await page.waitForFunction(() => AppState.get('Work/project')?.perma === 'brand-experience', null, { timeout: 15000 });
       await page.waitForFunction(() => !AppState.get('InteractAIAssistant/isThinking')); await page.waitForTimeout(3000);
-      await shot('search-detail'); item.interactions.search = 'dispersion';
+      await shot('search-detail'); item.interactions.search = 'brand-experience';
       assert.equal(await page.locator('video').count(), 0); assert.equal(videoRequests.length, 0);
     }
     assert.equal(errors.length, 0, JSON.stringify(errors)); assert.equal(graphicsErrors.length, 0, JSON.stringify(graphicsErrors)); assert.equal(external.length, 0, JSON.stringify(external));
@@ -137,8 +137,33 @@ async function inspect(mobile) {
     throw error;
   } finally { await context.close(); await fs.writeFile(path.join(output, 'runtime-verification.json'), JSON.stringify(report, null, 2)); }
 }
+async function inspectAdmin() {
+  const token = process.env.WEBCRAFT_ADMIN_TOKEN;
+  assert.ok(token && token.length >= 24, 'admin browser test token is required');
+  const context = await browser.newContext({ ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await page.goto(base + '/admin/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#token').fill(token);
+    await page.locator('#loginBtn').click();
+    await page.waitForFunction(() => !document.querySelector('#editor').hidden);
+    assert.equal(await page.locator('#projects .project').count(), 14);
+    const dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+    assert.ok(dimensions.document <= dimensions.viewport + 1, JSON.stringify(dimensions));
+    await page.locator('#addProjectBtn').click();
+    assert.equal(await page.locator('#projects .project').count(), 15);
+    await page.locator('#projects .deleteProject').last().click();
+    assert.equal(await page.locator('#projects .project').count(), 14);
+    assert.equal(errors.length, 0, JSON.stringify(errors));
+    report.admin = { passed: true, viewport: dimensions, projects: 14, addDelete: true };
+  } finally { await context.close(); }
+}
+
 try {
   for (const mobile of [false, true]) await inspect(mobile);
-  report.passed = true; console.log('通过：独立网站桌面与手机的六场景、过渡、拖拽、详情、联系、筛选与静态媒体。');
+  await inspectAdmin();
+  report.passed = true; console.log('通过: desktop/mobile scenes and interactions, plus mobile admin editing.');
 } catch (error) { report.failure = error.message; throw error; }
 finally { await browser.close(); await fs.writeFile(path.join(output, 'runtime-verification.json'), JSON.stringify(report, null, 2)); }

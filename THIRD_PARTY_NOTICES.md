@@ -4,4 +4,4 @@
 - `vendor/activetheory/SOURCE.json` 记录公开来源、版本、原始运行包指纹及旧凭证字面量的移除数量。基线保存的是当前网站构建所需代码，不包含原站私有服务。
 - Bodoni Moda 字体许可为 SIL Open Font License，原许可保存在 [src/assets/OFL.txt](src/assets/OFL.txt)。
 - Node.js 工具依赖为 ws、Three.js、Sharp 和 Playwright；版本锁定在 `package-lock.json`，各包自己的许可随安装包提供。压缩资源的 Draco/Basis 解码器保留原文件声明。
-- Daily Design .Art 内容、D 几何、字标与封面适配由本项目提供；不把整个原站发布包或音乐的版权声明改成项目自有。
+- WEBCRAFT 内容、品牌几何、字标与封面适配由本项目提供；不把整个原站发布包或音乐的版权声明改成项目自有。

@@ -1,0 +1,27 @@
+services:
+  webcraft:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: webcraft-site:latest
+    container_name: webcraft
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4199:4199"
+    environment:
+      NODE_ENV: production
+      PORT: 4199
+      WEBCRAFT_STORAGE_DIR: /var/lib/webcraft
+      WEBCRAFT_ADMIN_TOKEN: ${WEBCRAFT_ADMIN_TOKEN:?Set WEBCRAFT_ADMIN_TOKEN in .env}
+    volumes:
+      - webcraft-data:/var/lib/webcraft
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4199/__health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  webcraft-data:
+    name: webcraft-data
