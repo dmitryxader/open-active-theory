@@ -217,12 +217,20 @@ async function dynamic(request,env,url) {
     if(!script.includes(moduleLoaderBefore)) return new Response("Не удалось подготовить загрузчик модулей.",{status:502});
     script=script.replace(moduleLoaderBefore,moduleLoaderAfter);
     const c=content.contacts;
-    const summary=[["MAX",c.max],["WHATSAPP",c.whatsapp],["TELEGRAM",c.telegram],["EMAIL",c.email]].filter(x=>x[1]).map(x=>x[0]).join(" · ")||"CONTACTS COMING SOON";
+    const summary=[["MAX",c.max],["WHATSAPP",c.whatsapp],["TELEGRAM",c.telegram],["EMAIL",c.email]].filter(x=>x[1]).map(x=>x[0]).join(" · ")||"ОСТАВИТЬ ЗАЯВКУ";
     script=script.replaceAll(jsonSafe("CONTACTS COMING SOON"),jsonSafe(summary)).replaceAll(jsonSafe("MAX · WHATSAPP · TELEGRAM — CONTACTS COMING SOON"),jsonSafe(summary));
     const defaults={brand:"WEBCRAFT",slogan:"Сайты любой сложности. Дизайн, разработка и цифровые решения."};
     script=script.replaceAll(jsonSafe(defaults.brand+". "+defaults.slogan+" We design and build websites and digital products for businesses in Russia."),jsonSafe(content.brand+". "+content.slogan+" We design and build websites and digital products for businesses in Russia."));
     const replacements={"https://webcraft.invalid/max":c.max||"#contact","https://webcraft.invalid/whatsapp":c.whatsapp||"#contact","https://webcraft.invalid/telegram":c.telegram||"#contact","https://webcraft.invalid/email":c.email?"mailto:"+c.email:"#contact"};
     for(const [from,to] of Object.entries(replacements)) script=script.replaceAll(jsonSafe(from),jsonSafe(to));
+    const russianUI=[
+      ["Find a design study...","Найти проект по названию или услуге"],
+      ["Close Image","Закрыть изображение"],
+      ["Open fullscreen image","Открыть изображение на весь экран"],
+      ["Contact WEBCRAFT","Связаться с WEBCRAFT"],
+      ["MAX · WHATSAPP · TELEGRAM — CONTACTS COMING SOON","Оставьте заявку через форму на сайте"]
+    ];
+    for(const [from,to] of russianUI) script=script.replaceAll(jsonSafe(from),jsonSafe(to));
     return new Response(script,{headers:secureHeaders(new Headers({"content-type":"text/javascript; charset=utf-8","cache-control":"no-store"}))});
   }
   return null;
