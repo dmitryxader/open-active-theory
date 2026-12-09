@@ -353,6 +353,7 @@ export default {
   async fetch(request,env,ctx) {
     const url=new URL(request.url), p=url.pathname;
     try {
+      if(p==="/") return Response.redirect(new URL("/index.html",url),302);
       if(p==="/__health") return response({ok:true,storage:"cloudflare-d1",assets:"jsdelivr-github",uploads:"cloudflare-d1"});
       if(p==="/api/leads"&&request.method==="POST") return submitLead(request,env);
       if(p.startsWith("/api/admin/")) return admin(request,env,url);
