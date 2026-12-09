@@ -3,6 +3,7 @@ const RAW = "https://raw.githubusercontent.com/dmitryxader/open-active-theory/fe
 const sessions = new Map();
 const rooms = new Map();
 const failures = new Map();
+const leadAttempts = new Map();
 const MAX_UPLOAD = 1200 * 1024;
 
 function response(data, status=200, headers={}) {
@@ -101,6 +102,10 @@ async function admin(request,env,url) {
   if(!allowed(request,expected)) { const permitted=rateAllowed(request); return response({error:permitted?"Неверный токен доступа":"Слишком много попыток. Повторите через минуту."},permitted?401:429); }
   failures.delete(request.headers.get("CF-Connecting-IP")||"unknown");
   if(url.pathname==="/api/admin/content"&&request.method==="GET") return response(await getContent(env));
+  if(url.pathname==="/api/admin/leads"&&request.method==="GET") {
+    const rows=await env.DB.prepare("SELECT id,name,contact,service,budget,message,created_at,status FROM leads ORDER BY created_at DESC LIMIT 100").all();
+    return response(rows.results||[]);
+  }
   if(url.pathname==="/api/admin/content"&&request.method==="PUT") {
     const body=await readLimited(request,512*1024);
     if(!body.ok) return response({error:"Размер данных сайта превышает 512 КБ"},413);
@@ -126,6 +131,46 @@ async function admin(request,env,url) {
     return response({url:"/uploads/"+filename,mime});
   }
   return response({error:"Метод не поддерживается"},405);
+}
+function leadAllowed(request) {
+  const ip=request.headers.get("CF-Connecting-IP")||"unknown", now=Date.now();
+  for(const [key,times] of leadAttempts) {
+    const recent=times.filter(t=>now-t<600000);
+    if(recent.length) leadAttempts.set(key,recent); else leadAttempts.delete(key);
+  }
+  if(!leadAttempts.has(ip)&&leadAttempts.size>=5000) leadAttempts.delete(leadAttempts.keys().next().value);
+  const recent=leadAttempts.get(ip)||[];
+  if(recent.length>=3) return false;
+  recent.push(now); leadAttempts.set(ip,recent); return true;
+}
+function requestPage(services) {
+  const options=services.map(x=>'<option>'+escapeHTML(x)+'</option>').join('');
+  const html=`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Заявка — WEBCRAFT</title><style>
+  *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080808;color:#f5f5f5;font:16px/1.5 Arial,sans-serif;padding:28px 16px}.wrap{max-width:680px;margin:4vh auto}.brand{letter-spacing:.18em;font-weight:800;font-size:13px;color:#d9ff65}.panel{margin-top:22px;padding:clamp(20px,5vw,36px);border:1px solid #333;border-radius:18px;background:#111}h1{font-size:clamp(28px,6vw,42px);line-height:1.1;margin:10px 0 12px}p{color:#aaa}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-size:13px;color:#ccc;margin:0 0 7px}input,select,textarea{width:100%;min-height:48px;border:1px solid #444;border-radius:9px;background:#090909;color:#fff;padding:12px;font:inherit}textarea{min-height:120px;resize:vertical}.wide{grid-column:1/-1}.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#aaa}.consent input{width:20px;min-height:20px;flex:none;margin:1px 0}.btn{width:100%;min-height:50px;border:0;border-radius:9px;background:#d9ff65;color:#111;font-weight:700;font-size:15px}.btn:disabled{opacity:.55}.status{min-height:24px;color:#d9ff65;font-size:14px}.back{display:inline-block;color:#aaa;text-decoration:none;margin-top:18px}@media(max-width:560px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.wrap{margin:2vh auto}}
+  </style></head><body><main class="wrap"><div class="brand">WEBCRAFT</div><section class="panel"><h1>Расскажите о вашем проекте</h1><p>Опишите задачу — мы свяжемся с вами по указанному контакту.</p><form id="leadForm"><div class="grid"><div><label for="name">Как к вам обращаться *</label><input id="name" name="name" maxlength="80" autocomplete="name" required></div><div><label for="contact">Телефон, мессенджер или email *</label><input id="contact" name="contact" maxlength="160" autocomplete="tel" required></div><div><label for="service">Что нужно сделать?</label><select id="service" name="service"><option value="">Пока не определился</option>${options}</select></div><div><label for="budget">Планируемый бюджет</label><select id="budget" name="budget"><option value="">Не определён</option><option>До 50 000 ₽</option><option>50 000–100 000 ₽</option><option>100 000–300 000 ₽</option><option>От 300 000 ₽</option></select></div><div class="wide"><label for="message">Кратко о задаче</label><textarea id="message" name="message" maxlength="2000" placeholder="Какой сайт нужен, какие функции и сроки?"></textarea></div><div style="position:absolute;left:-10000px" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div><label class="consent wide"><input type="checkbox" required><span>Согласен(на) на обработку указанных данных для ответа на мою заявку.</span></label><div class="wide"><button class="btn" id="send" type="submit">Отправить заявку</button><div class="status" id="status" role="status" aria-live="polite"></div></div></div></form></section><a class="back" href="/">← Вернуться на сайт</a></main><script>
+  const form=document.getElementById('leadForm'),button=document.getElementById('send'),status=document.getElementById('status');
+  form.addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;status.textContent='Отправляем…';const data=Object.fromEntries(new FormData(form).entries());try{const r=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await r.json();if(!r.ok)throw new Error(result.error||'Не удалось отправить заявку');form.reset();status.textContent='Заявка отправлена. Спасибо!';}catch(err){status.textContent=err.message;}finally{button.disabled=false;}});
+  </script></body></html>`;
+  return new Response(html,{headers:secureHeaders(new Headers({"content-type":"text/html; charset=utf-8","cache-control":"no-store"}))});
+}
+async function submitLead(request,env) {
+  if(!leadAllowed(request)) return response({error:"Слишком много заявок. Попробуйте позже."},429);
+  const raw=await readLimited(request,8*1024);
+  if(!raw.ok) return response({error:"Заявка слишком большая"},413);
+  let d; try{d=JSON.parse(raw.text)}catch{return response({error:"Некорректный запрос"},400)}
+  if(!d||typeof d!=="object"||Array.isArray(d)) return response({error:"Некорректная заявка"},400);
+  if(typeof d.website==="string"&&d.website.trim()) return response({ok:true});
+  const name=typeof d.name==="string"?d.name.trim():"";
+  const contact=typeof d.contact==="string"?d.contact.trim():"";
+  const service=typeof d.service==="string"?d.service.trim():"";
+  const budget=typeof d.budget==="string"?d.budget.trim():"";
+  const message=typeof d.message==="string"?d.message.trim():"";
+  if(!name||name.length>80||/[<>]/.test(name)) return response({error:"Укажите имя (до 80 символов)"},400);
+  if(!contact||contact.length>160||/[<>]/.test(contact)) return response({error:"Укажите контакт для связи"},400);
+  if(service.length>100||budget.length>80||message.length>2000||/[<>]/.test(service+budget+message)) return response({error:"Проверьте поля заявки"},400);
+  const id=crypto.randomUUID(),created=new Date().toISOString();
+  await env.DB.prepare("INSERT INTO leads (id,name,contact,service,budget,message,created_at,status) VALUES (?,?,?,?,?,?,?,?)").bind(id,name,contact,service,budget,message,created,"new").run();
+  return response({ok:true,id});
 }
 async function dynamic(request,env,url) {
   const content=await getContent(env);
@@ -309,7 +354,9 @@ export default {
     const url=new URL(request.url), p=url.pathname;
     try {
       if(p==="/__health") return response({ok:true,storage:"cloudflare-d1",assets:"jsdelivr-github",uploads:"cloudflare-d1"});
+      if(p==="/api/leads"&&request.method==="POST") return submitLead(request,env);
       if(p.startsWith("/api/admin/")) return admin(request,env,url);
+      if((p==="/request"||p==="/request/")&&request.method==="GET") return requestPage((await getContent(env)).services);
       if(p.startsWith("/api/assistant/")&&request.method==="POST") return assistant(request,env,url);
       if(p==="/ws"&&request.headers.get("upgrade")==="websocket") return websocket(request);
       if(p.startsWith("/uploads/")) return uploadAsset(env,p.slice("/uploads/".length));
@@ -321,6 +368,7 @@ export default {
         if(!base.ok) return base;
         let html=await base.text();
         html=html.replaceAll("WEBCRAFT",escapeHTML(content.brand)).replaceAll("Сайты любой сложности. Дизайн, разработка и цифровые решения.",escapeHTML(content.slogan));
+        html=html.replace("</body>",'<a href="/request/" aria-label="Оставить заявку" style="position:fixed;z-index:999999;right:22px;bottom:22px;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:8px;background:#d9ff65;color:#111;text-decoration:none;font:700 14px Arial,sans-serif;box-shadow:0 4px 24px #0008">Оставить заявку</a></body>');
         return new Response(html,{headers:secureHeaders(new Headers({"content-type":"text/html; charset=utf-8","cache-control":"no-store"}))});
       }
       return staticAsset(request,p);
