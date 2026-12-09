@@ -2,30 +2,37 @@
 
 ## Текущая схема: Cloudflare Workers + D1
 
-Текущая бесплатная схема — Cloudflare Worker `webcraft` и D1 database `webcraft-content`. Публичный адрес: **https://webcraft-digital.workers.dev**. Worker развёрнут через Cloudflare API; его binding к D1 подтверждён чтением настроек аккаунта. Платный Workers Paid, Containers и R2 не подключались.
+Текущая бесплатная схема — Cloudflare Worker `webcraft` и D1 database `webcraft-content`. Публичный адрес: **https://webcraft.webcraft-digital.workers.dev**. Worker развёрнут через Cloudflare API; его binding к D1 подтверждён чтением настроек аккаунта. Платный Workers Paid, Containers и R2 не подключались.
 
 ### Компоненты
 
 - **Worker `webcraft`** — API, CMS-маршруты, админ-панель, локальный поиск и WebSocket-обработчик.
-- **D1 `webcraft-content`** — содержимое WEBCRAFT, настройки доступа и загружаемые изображения. Таблицы: `site_content`, `admin_config`, `uploads`.
+- **D1 `webcraft-content`** — содержимое WEBCRAFT, настройки доступа и загружаемые изображения. Таблицы: `site_content`, `admin_config`, `uploads`, `leads` (обращения с формы сайта).
 - **Статические файлы** — публичная папка репозитория раздаётся через jsDelivr с привязкой к конкретному Git-коммиту. Поэтому обновление сайта требует обновить SHA в `worker/index.js` и повторно загрузить Worker. Репозиторий и статические файлы публичны.
 - **Бесплатный адрес workers.dev** — отдельный домен покупать не нужно.
 
-### Ограничения текущей схемы
+### Форма заявок
+
+- Публичная форма: `/request/`; заявки сохраняются в D1 и доступны в `/admin/` после авторизации в разделе «Заявки с сайта».
+- В админке отображаются последние 100 обращений. Лимит отправки — 3 заявки с одного IP за 10 минут на экземпляр Worker.
+- Перед приёмом реальных персональных данных для российского рынка нужно отдельно проверить требования к месту хранения и обработке данных: текущая D1-база обслуживается в регионе WAW (Варшава). Эта бесплатная схема не подтверждена как соответствующая всем требованиям локализации.
+
+## Ограничения текущей схемы
 
 - Загрузка одного изображения ограничена **1,2 МБ**; изображения хранятся в D1 в Base64. Для больших медиабиблиотек потребуется R2 или другой объектный storage, но R2 пока не включён.
 - WebSocket-комнаты и поисковые сессии находятся в памяти Worker и не являются долговременным хранилищем. При перезапуске изолята или распределении запросов между изолятами синхронизация может прерваться. Это не эквивалент отдельному Durable Object.
 - Поиск по портфолио — локальный подбор по ключевым словам, не внешний AI.
 - Статические файлы зависят от доступности jsDelivr и публичного GitHub-репозитория.
 - Админ-токен создан генератором SQLite и хранится в закрытой таблице `admin_config` базы D1. Не добавляйте его в GitHub, код сайта или публичные сообщения. При необходимости его можно заменить новым случайным значением в этой таблице.
-- Текущая версия Worker загружена в Cloudflare, но полноценная проверка внешним браузером, всех сцен WebGL, загрузки изображений и мобильного поведения ещё не завершена. Наличие успешного API-деплоя само по себе не доказывает, что вся страница прошла приёмку.
+- Worker v15 опубликован на 100% трафика. Исправлен тайм-аут загрузчика; добавлены форма заявки и список обращений в админке. При этом визуальная приёмка всех сцен WebGL на реальном Android, сквозной тест отправки формы и проверка админ-сохранения ещё не завершены. Успешная публикация Worker сама по себе не доказывает полную приёмку сайта.
 
 ### Проверка
 
-- Главная: [https://webcraft-digital.workers.dev/](https://webcraft-digital.workers.dev/)
-- Админ-панель: [https://webcraft-digital.workers.dev/admin/](https://webcraft-digital.workers.dev/admin/)
-- Health: [https://webcraft-digital.workers.dev/__health](https://webcraft-digital.workers.dev/__health)
-- Контент API: [https://webcraft-digital.workers.dev/remote/cms/projects-dev.json](https://webcraft-digital.workers.dev/remote/cms/projects-dev.json)
+- Главная: [https://webcraft.webcraft-digital.workers.dev/](https://webcraft.webcraft-digital.workers.dev/)
+- Админ-панель: [https://webcraft.webcraft-digital.workers.dev/admin/](https://webcraft.webcraft-digital.workers.dev/admin/)
+- Форма: [https://webcraft.webcraft-digital.workers.dev/request/](https://webcraft.webcraft-digital.workers.dev/request/)
+- Health: [https://webcraft.webcraft-digital.workers.dev/__health](https://webcraft.webcraft-digital.workers.dev/__health)
+- Контент API: [https://webcraft.webcraft-digital.workers.dev/remote/cms/projects-dev.json](https://webcraft.webcraft-digital.workers.dev/remote/cms/projects-dev.json)
 
 Конфигурация D1 и Workers CLI хранится в [wrangler.toml](../wrangler.toml), код среды выполнения — [worker/index.js](../worker/index.js). Схема таблиц для новой базы сохранена в [migrations/0001_init.sql](../migrations/0001_init.sql); применяйте её командой `npx wrangler d1 migrations apply webcraft-content --remote`. Текущая рабочая база уже содержит необходимые таблицы.
 
@@ -192,7 +199,7 @@ GitHub по умолчанию не запускает Actions в Fork-репо�
 
 ## Current limitations
 
-- The Cloudflare Worker `webcraft` is deployed and its D1 binding is configured. Public workers.dev address: `https://webcraft-digital.workers.dev`; no custom domain was purchased.
+- The Cloudflare Worker `webcraft` is deployed and its D1 binding is configured. Public workers.dev address: `https://webcraft.webcraft-digital.workers.dev`; no custom domain was purchased.
 - The admin token has been generated and stored in the D1 `admin_config` table; the token is not committed to the repository.
 - The Node.js/Docker alternative is prepared but is not deployed to Render or a VM.
 - GitHub Actions has no reported run for the latest branch revision, so CI has not verified the full repository build and browser tests.
